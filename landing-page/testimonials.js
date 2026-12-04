@@ -98,10 +98,17 @@
     const card = element("li", "testimonial-card");
     card.dataset.reviewId = id;
 
-    const rating = element("div", "testimonial-rating", "★".repeat(data.rating) + "☆".repeat(5 - data.rating));
-    rating.setAttribute("role", "img");
-    rating.setAttribute("aria-label", `${data.rating} out of 5 stars`);
-    card.append(rating);
+    const ratingPanel = element("div", "testimonial-rating-panel");
+    const ratingLabel = element("span", "testimonial-rating-label", "Overall experience");
+    const ratingValue = element("div", "testimonial-rating-value");
+    const stars = element("span", "testimonial-rating", "★".repeat(data.rating) + "☆".repeat(5 - data.rating));
+    stars.setAttribute("aria-hidden", "true");
+    const score = element("strong", "testimonial-rating-score", `${data.rating} / 5`);
+    ratingValue.setAttribute("aria-label", `Overall experience: ${data.rating} out of 5 stars`);
+    ratingValue.setAttribute("role", "img");
+    ratingValue.append(stars, score);
+    ratingPanel.append(ratingLabel, ratingValue);
+    card.append(ratingPanel);
 
     if (comment) {
       const quote = element("blockquote", "testimonial-quote");
@@ -165,15 +172,18 @@
     }
     const identity = element("div", "testimonial-identity");
     identity.append(element("strong", "testimonial-name", name));
-    // Only the review's stored snapshot is used; never look up a current profile.
-    if (Object.hasOwn(skillLabels, data.skillLevel)) {
-      identity.append(element("span", "testimonial-role", `${skillLabels[data.skillLevel]} at time of review`));
-    }
-    const dateElement = element("time", "testimonial-date", dateFormat.format(date));
-    dateElement.dateTime = date.toISOString();
-    identity.append(dateElement);
     person.append(avatar, identity);
-    card.append(person);
+    card.prepend(person);
+
+    const metadata = element("div", "testimonial-meta");
+    // Name/photo are kept current by the app; skill level is the original snapshot.
+    if (Object.hasOwn(skillLabels, data.skillLevel)) {
+      metadata.append(element("span", "testimonial-role", `${skillLabels[data.skillLevel]} at time of review`));
+    }
+    const dateElement = element("time", "testimonial-date", `Reviewed ${dateFormat.format(date)}`);
+    dateElement.dateTime = date.toISOString();
+    metadata.append(dateElement);
+    card.append(metadata);
     return card;
   };
 

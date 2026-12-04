@@ -54,7 +54,10 @@ class _FeedbackHomeInvitationState extends State<FeedbackHomeInvitation> with Wi
   }
 
   Future<void> seedProgress() async {
-    try { await service.seedExistingProgress(); }
+    try {
+      await service.seedExistingProgress();
+      await service.syncReviewProfile();
+    }
     catch (error) { debugPrint('Could not load feedback eligibility: $error'); }
   }
 

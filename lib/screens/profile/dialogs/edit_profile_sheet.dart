@@ -14,6 +14,7 @@ import 'package:soundsight/screens/profile/dialogs/edit_profile_dialogs.dart';
 import 'package:soundsight/screens/profile/widgets/edit_profile_field.dart';
 import 'package:soundsight/screens/profile/widgets/edit_profile_header.dart';
 import 'package:soundsight/theme/app_theme_colors.dart';
+import 'package:soundsight/screens/feedback/services/app_feedback_service.dart';
 
 import '../../../constants/constant.dart';
 
@@ -149,10 +150,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         updates['profileImageUrl'] = savedProfileImageUrl;
       }
 
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .update(updates);
+      await AppFeedbackService().updateProfileAndReview(updates);
 
       if (!mounted) return;
 

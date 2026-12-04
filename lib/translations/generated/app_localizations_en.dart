@@ -15,19 +15,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackYourReview => 'Your review';
 
   @override
-  String get feedbackEntryDescription => 'Share your experience with SoundSight.';
+  String get feedbackEntryDescription =>
+      'Share your experience with SoundSight.';
 
   @override
-  String get feedbackManageDescription => 'View, edit, or delete your public review.';
+  String get feedbackManageDescription =>
+      'View, edit, or delete your public review.';
 
   @override
-  String get feedbackIntroduction => 'How has your experience with SoundSight been? Your rating is required; a written comment is optional.';
+  String get feedbackIntroduction =>
+      'How has your experience with SoundSight been? Your rating is required; a written comment is optional.';
 
   @override
   String get feedbackRatingLabel => 'Overall experience';
 
   @override
-  String feedbackRatingOption(int count) => '$count out of 5 stars';
+  String feedbackRatingOption(int count) {
+    return '$count out of 5 stars';
+  }
 
   @override
   String get feedbackCommentLabel => 'Comment (optional)';
@@ -39,13 +44,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackAnonymous => 'Publish anonymously';
 
   @override
-  String get feedbackAnonymousDescription => 'Hide your display name and profile photo. Your skill level remains visible.';
+  String get feedbackAnonymousDescription =>
+      'Hide your display name and profile photo. Your skill level remains visible.';
 
   @override
-  String get feedbackPublicNotice => 'Publishing makes your rating, comment, display name, profile photo, and skill level public on the SoundSight website. Anonymous reviews hide your name and photo. You can edit or delete your review from Help Center.';
+  String get feedbackPublicNotice =>
+      'Publishing makes your rating, comment, display name, profile photo, and skill level public on the SoundSight website. Anonymous reviews hide your name and photo. You can edit or delete your review from Help Center.';
 
   @override
-  String get feedbackRegistrationNotice => 'Giving feedback is optional. Reviews you choose to publish appear publicly on the SoundSight website with your display name, photo, and skill level. You can publish anonymously to hide your name and photo.';
+  String get feedbackRegistrationNotice =>
+      'Giving feedback is optional. Reviews you choose to publish appear publicly on the SoundSight website with your display name, photo, and skill level. You can publish anonymously to hide your name and photo.';
 
   @override
   String get feedbackPublish => 'Publish review';
@@ -57,28 +65,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackPublishing => 'Publishing your review...';
 
   @override
-  String get feedbackPublished => 'Your review is published. Thank you for sharing your experience.';
+  String get feedbackPublished =>
+      'Your review is published. Thank you for sharing your experience.';
 
   @override
   String get feedbackSelectRating => 'Choose a star rating before publishing.';
 
   @override
-  String get feedbackLoadFailed => 'Your review could not be loaded. Check your connection and try again.';
+  String get feedbackLoadFailed =>
+      'Your review could not be loaded. Check your connection and try again.';
 
   @override
-  String get feedbackSaveFailed => 'Your review could not be published. Your entries are still here; please try again.';
+  String get feedbackSaveFailed =>
+      'Your review could not be published. Your entries are still here; please try again.';
 
   @override
   String get feedbackDeleteTitle => 'Delete review';
 
   @override
-  String get feedbackDeleteDescription => 'Remove your review from SoundSight and its website? You can write another review later.';
+  String get feedbackDeleteDescription =>
+      'Remove your review from SoundSight and its website? You can write another review later.';
 
   @override
   String get feedbackDeleted => 'Your review has been deleted.';
 
   @override
-  String get feedbackDeleteFailed => 'Your review could not be deleted. Please try again.';
+  String get feedbackDeleteFailed =>
+      'Your review could not be deleted. Please try again.';
 
   @override
   String get feedbackRetry => 'Try again';
@@ -87,7 +100,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackInvitationTitle => 'Share your SoundSight experience';
 
   @override
-  String get feedbackInvitationDescription => 'You have tried a lesson and a performance. Would you like to write a public review? This is optional, and you can also review SoundSight anytime from Help Center.';
+  String get feedbackInvitationDescription =>
+      'You have tried a lesson and a performance. Would you like to write a public review? This is optional, and you can also review SoundSight anytime from Help Center.';
 
   @override
   String get feedbackNotNow => 'Not now';

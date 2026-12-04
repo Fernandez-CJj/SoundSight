@@ -29,6 +29,78 @@ class AppFeedbackService {
     return snapshot.exists ? AppFeedback.fromMap(snapshot.data()!) : null;
   }
 
+  Map<String, dynamic> _publicData(Map<String, dynamic> review) {
+    final profile = review['profileSnapshot'] as Map<String, dynamic>;
+    final anonymous = review['anonymous'] == true;
+    return <String, dynamic>{
+      'displayName': anonymous ? 'Anonymous' : profile['username'],
+      'profileImageUrl': anonymous ? '' : profile['profileImageUrl'],
+      'skillLevel': profile['skillLevel'],
+      'rating': review['rating'],
+      'comment': review['comment'],
+      'createdAt': review['createdAt'],
+      'updatedAt': review['updatedAt'],
+    };
+  }
+
+  void _writeReviewProfile(
+    Transaction transaction,
+    DocumentReference<Map<String, dynamic>> review,
+    Map<String, dynamic> data,
+    Map<String, dynamic> profile,
+  ) {
+    final original = data['profileSnapshot'] as Map<String, dynamic>;
+    final updated = <String, dynamic>{
+      ...data,
+      'profileSnapshot': <String, dynamic>{
+        'username': profile['username'] as String? ?? '',
+        'profileImageUrl': profile['profileImageUrl'] as String? ?? '',
+        'skillLevel': original['skillLevel'],
+      },
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+    transaction.set<Map<String, dynamic>>(review, updated);
+    transaction.set<Map<String, dynamic>>(
+      database.collection('publicAppFeedback').doc(data['publicReviewId'] as String),
+      _publicData(updated),
+    );
+  }
+
+  /// Keep the profile and public review identity consistent in the same commit.
+  Future<void> updateProfileAndReview(Map<String, dynamic> updates) async {
+    final profile = database.collection('users').doc(userId);
+    final review = reviewReference;
+    await database.runTransaction<void>((transaction) async {
+      final currentProfile = await transaction.get<Map<String, dynamic>>(profile);
+      final currentReview = await transaction.get<Map<String, dynamic>>(review);
+      if (!currentProfile.exists) throw StateError('User profile missing.');
+      final profileUpdates = <String, dynamic>{...updates, 'updatedAt': FieldValue.serverTimestamp()};
+      transaction.update(profile, profileUpdates);
+      if (currentReview.exists) {
+        _writeReviewProfile(transaction, review, currentReview.data()!,
+          <String, dynamic>{...currentProfile.data()!, ...profileUpdates});
+      }
+    });
+  }
+
+  /// Reconcile older reviews when their owner returns to the app.
+  Future<void> syncReviewProfile() async {
+    final review = reviewReference;
+    final profile = database.collection('users').doc(userId);
+    await database.runTransaction<void>((transaction) async {
+      final currentReview = await transaction.get<Map<String, dynamic>>(review);
+      if (!currentReview.exists) return;
+      final currentProfile = await transaction.get<Map<String, dynamic>>(profile);
+      if (!currentProfile.exists) return;
+      final saved = currentReview.data()!;
+      final original = saved['profileSnapshot'] as Map<String, dynamic>;
+      final latest = currentProfile.data()!;
+      if (original['username'] == (latest['username'] ?? '') &&
+          original['profileImageUrl'] == (latest['profileImageUrl'] ?? '')) return;
+      _writeReviewProfile(transaction, review, saved, latest);
+    });
+  }
+
   Future<void> saveReview({required int rating, required String comment, required bool anonymous}) async {
     if (rating < 1 || rating > 5 || comment.trim().length > maximumCommentLength) {
       throw const FormatException('Invalid review.');
@@ -53,7 +125,7 @@ class AppFeedbackService {
       final publicId = previous.data()?['publicReviewId'] as String? ?? newPublicId;
       final createdAt = previous.data()?['createdAt'] ?? FieldValue.serverTimestamp();
       final updatedAt = FieldValue.serverTimestamp();
-      transaction.set<Map<String, dynamic>>(review, <String, dynamic>{
+      final reviewData = <String, dynamic>{
         'rating': rating,
         'comment': comment.trim(),
         'anonymous': anonymous,
@@ -61,16 +133,9 @@ class AppFeedbackService {
         'publicReviewId': publicId,
         'createdAt': createdAt,
         'updatedAt': updatedAt,
-      });
-      transaction.set<Map<String, dynamic>>(database.collection('publicAppFeedback').doc(publicId), <String, dynamic>{
-        'displayName': anonymous ? 'Anonymous' : snapshot['username'],
-        'profileImageUrl': anonymous ? '' : snapshot['profileImageUrl'],
-        'skillLevel': snapshot['skillLevel'],
-        'rating': rating,
-        'comment': comment.trim(),
-        'createdAt': createdAt,
-        'updatedAt': updatedAt,
-      });
+      };
+      transaction.set<Map<String, dynamic>>(review, reviewData);
+      transaction.set<Map<String, dynamic>>(database.collection('publicAppFeedback').doc(publicId), _publicData(reviewData));
       transaction.set<Map<String, dynamic>>(state, <String, dynamic>{'hasSubmittedReview': true}, SetOptions(merge: true));
     });
   }

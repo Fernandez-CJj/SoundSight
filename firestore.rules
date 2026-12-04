@@ -31,7 +31,7 @@ service cloud.firestore {
     }
 
     function validFeedback(data, userId) {
-      let profile = get(/databases/$(database)/documents/users/$(userId)).data;
+      let profile = getAfter(/databases/$(database)/documents/users/$(userId)).data;
       let originalSkillLevel = exists(/databases/$(database)/documents/appFeedback/$(userId))
         ? get(/databases/$(database)/documents/appFeedback/$(userId)).data.profileSnapshot.skillLevel
         : profile.get('skillLevel', null);

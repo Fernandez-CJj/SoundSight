@@ -67,36 +67,6 @@ abstract class AppLocalizations {
 
   final String localeName;
 
-  String get feedbackTitle;
-  String get feedbackYourReview;
-  String get feedbackEntryDescription;
-  String get feedbackManageDescription;
-  String get feedbackIntroduction;
-  String get feedbackRatingLabel;
-  String feedbackRatingOption(int count);
-  String get feedbackCommentLabel;
-  String get feedbackCommentHint;
-  String get feedbackAnonymous;
-  String get feedbackAnonymousDescription;
-  String get feedbackPublicNotice;
-  String get feedbackRegistrationNotice;
-  String get feedbackPublish;
-  String get feedbackUpdate;
-  String get feedbackPublishing;
-  String get feedbackPublished;
-  String get feedbackSelectRating;
-  String get feedbackLoadFailed;
-  String get feedbackSaveFailed;
-  String get feedbackDeleteTitle;
-  String get feedbackDeleteDescription;
-  String get feedbackDeleted;
-  String get feedbackDeleteFailed;
-  String get feedbackRetry;
-  String get feedbackInvitationTitle;
-  String get feedbackInvitationDescription;
-  String get feedbackNotNow;
-  String get feedbackNeverAsk;
-
   static AppLocalizations of(BuildContext context) {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
@@ -127,6 +97,180 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('fil'),
   ];
+
+  /// No description provided for @feedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review SoundSight'**
+  String get feedbackTitle;
+
+  /// No description provided for @feedbackYourReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review'**
+  String get feedbackYourReview;
+
+  /// No description provided for @feedbackEntryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your experience with SoundSight.'**
+  String get feedbackEntryDescription;
+
+  /// No description provided for @feedbackManageDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'View, edit, or delete your public review.'**
+  String get feedbackManageDescription;
+
+  /// No description provided for @feedbackIntroduction.
+  ///
+  /// In en, this message translates to:
+  /// **'How has your experience with SoundSight been? Your rating is required; a written comment is optional.'**
+  String get feedbackIntroduction;
+
+  /// No description provided for @feedbackRatingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall experience'**
+  String get feedbackRatingLabel;
+
+  /// No description provided for @feedbackRatingOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} out of 5 stars'**
+  String feedbackRatingOption(int count);
+
+  /// No description provided for @feedbackCommentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment (optional)'**
+  String get feedbackCommentLabel;
+
+  /// No description provided for @feedbackCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What worked well? What could we improve?'**
+  String get feedbackCommentHint;
+
+  /// No description provided for @feedbackAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish anonymously'**
+  String get feedbackAnonymous;
+
+  /// No description provided for @feedbackAnonymousDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide your display name and profile photo. Your skill level remains visible.'**
+  String get feedbackAnonymousDescription;
+
+  /// No description provided for @feedbackPublicNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing makes your rating, comment, display name, profile photo, and skill level public on the SoundSight website. Anonymous reviews hide your name and photo. You can edit or delete your review from Help Center.'**
+  String get feedbackPublicNotice;
+
+  /// No description provided for @feedbackRegistrationNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Giving feedback is optional. Reviews you choose to publish appear publicly on the SoundSight website with your display name, photo, and skill level. You can publish anonymously to hide your name and photo.'**
+  String get feedbackRegistrationNotice;
+
+  /// No description provided for @feedbackPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish review'**
+  String get feedbackPublish;
+
+  /// No description provided for @feedbackUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update review'**
+  String get feedbackUpdate;
+
+  /// No description provided for @feedbackPublishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing your review...'**
+  String get feedbackPublishing;
+
+  /// No description provided for @feedbackPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review is published. Thank you for sharing your experience.'**
+  String get feedbackPublished;
+
+  /// No description provided for @feedbackSelectRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a star rating before publishing.'**
+  String get feedbackSelectRating;
+
+  /// No description provided for @feedbackLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review could not be loaded. Check your connection and try again.'**
+  String get feedbackLoadFailed;
+
+  /// No description provided for @feedbackSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review could not be published. Your entries are still here; please try again.'**
+  String get feedbackSaveFailed;
+
+  /// No description provided for @feedbackDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete review'**
+  String get feedbackDeleteTitle;
+
+  /// No description provided for @feedbackDeleteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove your review from SoundSight and its website? You can write another review later.'**
+  String get feedbackDeleteDescription;
+
+  /// No description provided for @feedbackDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review has been deleted.'**
+  String get feedbackDeleted;
+
+  /// No description provided for @feedbackDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review could not be deleted. Please try again.'**
+  String get feedbackDeleteFailed;
+
+  /// No description provided for @feedbackRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get feedbackRetry;
+
+  /// No description provided for @feedbackInvitationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your SoundSight experience'**
+  String get feedbackInvitationTitle;
+
+  /// No description provided for @feedbackInvitationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You have tried a lesson and a performance. Would you like to write a public review? This is optional, and you can also review SoundSight anytime from Help Center.'**
+  String get feedbackInvitationDescription;
+
+  /// No description provided for @feedbackNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get feedbackNotNow;
+
+  /// No description provided for @feedbackNeverAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask again'**
+  String get feedbackNeverAsk;
 
   /// No description provided for @featureTourReplayBody.
   ///

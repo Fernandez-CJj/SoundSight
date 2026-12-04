@@ -4,6 +4,8 @@ class AppColors {
   // Destructive swipe actions stay red with readable white content in either theme.
   static const Color destructive = Color(0xFFDC2626);
   static const Color onDestructive = Color(0xFFFFFFFF);
+  static const Color lightRatingStar = Color(0xFFB8860B);
+  static const Color darkRatingStar = Color(0xFFFACC15);
 
   // Light Option A
   static const Color lightBackground = Color.fromARGB(255, 243, 243, 243);

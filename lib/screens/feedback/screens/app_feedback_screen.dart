@@ -6,6 +6,7 @@ import 'package:soundsight/localization/localization_extension.dart';
 import 'package:soundsight/screens/feedback/services/app_feedback_service.dart';
 import 'package:soundsight/screens/help_center/widgets/help_center_theme.dart';
 import 'package:soundsight/theme/app_theme_colors.dart';
+import 'package:soundsight/theme/app_colors.dart';
 import 'package:soundsight/widgets/app_snack_bar.dart';
 import 'package:soundsight/widgets/music_progress_dialog.dart';
 
@@ -186,11 +187,18 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
                                 tooltip: l10n.feedbackRatingOption(index + 1),
                                 onPressed: busy ? null : () => setState(() => rating = index + 1),
                                 icon: Icon(index < rating ? Icons.star_rounded : Icons.star_outline_rounded),
-                                color: colors.primaryColor,
+                                color: index < rating
+                                    ? (colors.isDarkMode ? AppColors.darkRatingStar : AppColors.lightRatingStar)
+                                    : colors.secondaryTextColor,
                                 iconSize: 32,
                               ),
                             ),
                           ))),
+                          Text(
+                            rating == 0 ? l10n.feedbackSelectRating : l10n.feedbackRatingOption(rating),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: colors.secondaryTextColor, fontSize: AppTextSizes.label),
+                          ),
                           const SizedBox(height: AppSpacing.md),
                           TextField(
                             controller: commentController,
@@ -198,9 +206,39 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
                             minLines: 4,
                             maxLines: 8,
                             maxLength: AppFeedbackService.maximumCommentLength,
+                            style: TextStyle(color: colors.primaryColor, fontSize: AppTextSizes.body, height: 1.5),
+                            cursorColor: colors.primaryColor,
                             textCapitalization: TextCapitalization.sentences,
                             onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                            decoration: InputDecoration(labelText: l10n.feedbackCommentLabel, hintText: l10n.feedbackCommentHint),
+                            decoration: InputDecoration(
+                              labelText: l10n.feedbackCommentLabel,
+                              hintText: l10n.feedbackCommentHint,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
+                              alignLabelWithHint: true,
+                              labelStyle: TextStyle(color: colors.secondaryTextColor, fontSize: AppTextSizes.label),
+                              floatingLabelStyle: TextStyle(color: colors.primaryColor, fontSize: AppTextSizes.label, fontWeight: FontWeight.w600),
+                              hintStyle: TextStyle(color: colors.secondaryTextColor, fontSize: AppTextSizes.label),
+                              counterStyle: TextStyle(color: colors.secondaryTextColor, fontSize: AppTextSizes.caption),
+                              filled: true,
+                              fillColor: colors.surfaceColor,
+                              contentPadding: const EdgeInsets.all(AppSpacing.md),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(AppRadius.md),
+                                borderSide: BorderSide(color: colors.borderColor),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(AppRadius.md),
+                                borderSide: BorderSide(color: colors.secondaryTextColor.withValues(alpha: 0.5)),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(AppRadius.md),
+                                borderSide: BorderSide(color: colors.primaryColor, width: 1.5),
+                              ),
+                              disabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(AppRadius.md),
+                                borderSide: BorderSide(color: colors.borderColor),
+                              ),
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           SwitchListTile.adaptive(
