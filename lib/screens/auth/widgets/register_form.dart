@@ -2,6 +2,7 @@ import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:soundsight/screens/auth/widgets/app_text_form_field.dart';
+import 'package:soundsight/localization/localization_extension.dart';
 
 import '../../../constants/constant.dart';
 import '../../../theme/app_colors.dart';
@@ -297,6 +298,11 @@ class RegisterForm extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const Gap(AppSpacing.sm),
+          Text(
+            context.l10n.feedbackRegistrationNotice,
+            style: const TextStyle(color: AppColors.lightSecondaryText, fontSize: AppTextSizes.caption, height: 1.5),
           ),
           const Gap(AppSpacing.md),
           SizedBox(

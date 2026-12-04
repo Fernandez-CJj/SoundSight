@@ -9,6 +9,93 @@ class AppLocalizationsFil extends AppLocalizations {
   AppLocalizationsFil([String locale = 'fil']) : super(locale);
 
   @override
+  String get feedbackTitle => 'Magbigay ng review sa SoundSight';
+
+  @override
+  String get feedbackYourReview => 'Iyong review';
+
+  @override
+  String get feedbackEntryDescription => 'Ibahagi ang iyong karanasan sa SoundSight.';
+
+  @override
+  String get feedbackManageDescription => 'Tingnan, i-edit, o burahin ang iyong pampublikong review.';
+
+  @override
+  String get feedbackIntroduction => 'Kumusta ang iyong karanasan sa SoundSight? Kailangan ang rating; opsyonal ang komento.';
+
+  @override
+  String get feedbackRatingLabel => 'Pangkalahatang karanasan';
+
+  @override
+  String feedbackRatingOption(int count) => '$count sa 5 bituin';
+
+  @override
+  String get feedbackCommentLabel => 'Komento (opsyonal)';
+
+  @override
+  String get feedbackCommentHint => 'Ano ang nagustuhan mo? Ano ang maaari naming pagbutihin?';
+
+  @override
+  String get feedbackAnonymous => 'I-publish nang anonymous';
+
+  @override
+  String get feedbackAnonymousDescription => 'Itago ang iyong pangalan at larawan. Makikita pa rin ang iyong antas ng kasanayan.';
+
+  @override
+  String get feedbackPublicNotice => 'Kapag nag-publish ka, makikita ng publiko sa website ng SoundSight ang iyong rating, komento, pangalan, larawan, at antas ng kasanayan. Itinatago ng anonymous na review ang pangalan at larawan. Maaari mong i-edit o burahin ang review sa Help Center.';
+
+  @override
+  String get feedbackRegistrationNotice => 'Opsyonal ang pagbibigay ng feedback. Ang mga review na ipa-publish mo ay makikita ng publiko sa website ng SoundSight kasama ang iyong pangalan, larawan, at antas ng kasanayan. Maaari kang mag-publish nang anonymous upang itago ang pangalan at larawan.';
+
+  @override
+  String get feedbackPublish => 'I-publish ang review';
+
+  @override
+  String get feedbackUpdate => 'I-update ang review';
+
+  @override
+  String get feedbackPublishing => 'Ipinapublish ang iyong review...';
+
+  @override
+  String get feedbackPublished => 'Nai-publish na ang iyong review. Salamat sa pagbabahagi ng iyong karanasan.';
+
+  @override
+  String get feedbackSelectRating => 'Pumili muna ng rating bago mag-publish.';
+
+  @override
+  String get feedbackLoadFailed => 'Hindi ma-load ang iyong review. Suriin ang koneksyon at subukang muli.';
+
+  @override
+  String get feedbackSaveFailed => 'Hindi ma-publish ang iyong review. Nandito pa ang iyong isinulat; subukang muli.';
+
+  @override
+  String get feedbackDeleteTitle => 'Burahin ang review';
+
+  @override
+  String get feedbackDeleteDescription => 'Alisin ang iyong review sa SoundSight at sa website nito? Maaari kang sumulat muli sa susunod.';
+
+  @override
+  String get feedbackDeleted => 'Nabura na ang iyong review.';
+
+  @override
+  String get feedbackDeleteFailed => 'Hindi mabura ang iyong review. Subukang muli.';
+
+  @override
+  String get feedbackRetry => 'Subukang muli';
+
+  @override
+  String get feedbackInvitationTitle => 'Ibahagi ang iyong karanasan sa SoundSight';
+
+  @override
+  String get feedbackInvitationDescription => 'Nasubukan mo na ang isang aralin at performance. Nais mo bang sumulat ng pampublikong review? Opsyonal ito, at maaari ka ring magbigay ng review anumang oras sa Help Center.';
+
+  @override
+  String get feedbackNotNow => 'Hindi ngayon';
+
+  @override
+  String get feedbackNeverAsk => 'Huwag nang itanong muli';
+
+  @override
   String get featureTourReplayBody =>
       'Buksan ang Sentro ng Tulong, pumili ng feature, at sundan ang gabay nang paisa-isang hakbang.';
 
@@ -122,7 +209,24 @@ class AppLocalizationsFil extends AppLocalizations {
   String get publishedSortLabel => 'Ayusin ayon sa';
 
   @override
-  String get publishedSortMostLiked => 'Pinakamaraming like';
+  String get publishedCompositionsLabel => 'Mga komposisyon';
+
+  @override
+  String publishedCompositionCount(int count) {
+    return '$count komposisyon';
+  }
+
+  @override
+  String get publishedSortMostPlayed => 'Pinakamaraming pinatugtog';
+
+  @override
+  String publishedPlayCount(int count) {
+    return '$count na pag-play';
+  }
+
+  @override
+  String get publishedUniquePlaysTooltip =>
+      'Isang beses lang binibilang ang bawat tagapakinig sa bawat komposisyon.';
 
   @override
   String get publishedSortNewest => 'Pinakabago';

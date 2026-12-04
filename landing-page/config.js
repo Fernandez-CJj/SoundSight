@@ -1,5 +1,12 @@
 // Public download settings for the APK hosted in GitHub Releases.
 window.SOUNDSIGHT_CONFIG = Object.freeze({
+  // Public Firebase web-app configuration; Firestore rules protect private data.
+  firebase: Object.freeze({
+    apiKey: "AIzaSyD8LHyJ6Vxyd4lreg_aZ1Cshixoc7dtgQQ",
+    appId: "1:8298251409:web:856229315644c7c1902b30",
+    projectId: "soundsight-b1d16",
+    authDomain: "soundsight-b1d16.firebaseapp.com",
+  }),
   downloadUrl: "https://github.com/Fernandez-CJj/SoundSight/releases/download/v1.0.2/SoundSight.apk",
   version: "1.0.2",
   minimumAndroid: "7.0",

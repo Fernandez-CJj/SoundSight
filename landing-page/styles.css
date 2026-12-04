@@ -690,8 +690,41 @@ h1 {
 }
 .testimonial-role {
   color: var(--secondary);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
+}
+.testimonial-rating {
+  color: var(--primary);
+  font-size: 18px;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.testimonial-date,
+.testimonial-no-comment {
+  color: var(--secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.testimonial-status {
+  padding: 20px 0;
+  color: var(--secondary);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.testimonial-status .button {
+  margin-top: 12px;
+}
+.testimonial-avatar {
+  overflow: hidden;
+}
+.testimonial-avatar > * {
+  grid-area: 1 / 1;
+}
+.testimonial-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .testimonial-identity-placeholder {
   gap: 8px;

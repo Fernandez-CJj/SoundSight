@@ -12,6 +12,7 @@ import 'package:soundsight/screens/help_center/widgets/help_center_theme.dart';
 import 'package:soundsight/screens/help_center/widgets/help_feature_tile.dart';
 import 'package:soundsight/screens/help_center/widgets/help_contact_section.dart';
 import 'package:soundsight/theme/app_theme_colors.dart';
+import 'package:soundsight/screens/feedback/widgets/feedback_entry_card.dart';
 
 class HelpCenterScreen extends StatefulWidget {
   const HelpCenterScreen({super.key, required this.isDarkMode});
@@ -124,6 +125,8 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                             l10n.helpCenterIntroduction,
                             style: TextStyle(color: colors.secondaryTextColor, fontSize: AppTextSizes.label, height: 1.5),
                           ),
+                          const SizedBox(height: AppSpacing.md),
+                          FeedbackEntryCard(colors: colors),
                         ],
                       ),
                     ),

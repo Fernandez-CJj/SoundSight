@@ -24,6 +24,7 @@ import 'package:soundsight/theme/app_theme_colors.dart';
 import 'package:soundsight/widgets/drawer.dart';
 import 'package:soundsight/screens/onboarding/tours/home_drawer_tour.dart';
 import 'package:soundsight/screens/onboarding/widgets/feature_showcase.dart';
+import 'package:soundsight/screens/feedback/widgets/feedback_home_invitation.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.isDarkMode});
@@ -41,6 +42,8 @@ class _HomeScreenState extends State<HomeScreen> {
   String username = '';
   String skillLevel = '';
   int experiencePoints = 0;
+  bool homeReady = false;
+  bool communityPlaybackActive = false;
 
   @override
   void initState() {
@@ -70,6 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     await WidgetsBinding.instance.endOfFrame;
     if (mounted) await homeTour.controller.start();
+    if (mounted) setState(() => homeReady = true);
   }
 
   Widget guide(int index, String title, String description, Widget child) {
@@ -203,6 +207,12 @@ IconButton(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+            FeedbackHomeInvitation(
+              colors: colors,
+              canPresent: () => homeReady && !homeTour.controller.isActive &&
+                  !homeTour.controller.isTransitioning && !communityPlaybackActive &&
+                  homeTour.scaffoldKey.currentState?.isDrawerOpen != true,
+            ),
             Text(
               context.l10n.homeGreeting(username),
               style: TextStyle(
@@ -253,6 +263,7 @@ IconButton(
             const Gap(AppSpacing.md),
             CommunityCompositionsSection(
               colors: colors,
+              onPlaybackChanged: (active) => communityPlaybackActive = active,
               headingBuilder: (child) => guide(
                 2,
                 context.l10n.communityCompositions,

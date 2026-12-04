@@ -13,6 +13,7 @@ class CommunityCompositionsSection extends StatefulWidget {
   const CommunityCompositionsSection({
     super.key,
     this.headingBuilder,
+    this.onPlaybackChanged,
     required this.colors,
     required this.onSeeAll,
     required this.onOpenComposition,
@@ -20,6 +21,7 @@ class CommunityCompositionsSection extends StatefulWidget {
 
   final AppThemeColors colors;
   final Widget Function(Widget)? headingBuilder;
+  final ValueChanged<bool>? onPlaybackChanged;
   final VoidCallback onSeeAll;
   final ValueChanged<PublishedComposition> onOpenComposition;
 
@@ -390,6 +392,7 @@ class _CommunityCompositionsSectionState
   }
 
   void updatePlaybackState() {
+    widget.onPlaybackChanged?.call(playbackController.isBusy || playbackController.playingVersionId != null);
     if (mounted) {
       setState(() {});
     }

@@ -18,6 +18,88 @@ service cloud.firestore {
       return data.get('activeJobId', null) != null;
     }
 
+    function feedbackPublicData(data) {
+      return {
+        'displayName': data.anonymous ? 'Anonymous' : data.profileSnapshot.username,
+        'profileImageUrl': data.anonymous ? '' : data.profileSnapshot.profileImageUrl,
+        'skillLevel': data.profileSnapshot.skillLevel,
+        'rating': data.rating,
+        'comment': data.comment,
+        'createdAt': data.createdAt,
+        'updatedAt': data.updatedAt
+      };
+    }
+
+    function validFeedback(data, userId) {
+      let profile = get(/databases/$(database)/documents/users/$(userId)).data;
+      let originalSkillLevel = exists(/databases/$(database)/documents/appFeedback/$(userId))
+        ? get(/databases/$(database)/documents/appFeedback/$(userId)).data.profileSnapshot.skillLevel
+        : profile.get('skillLevel', null);
+      return data.keys().hasAll([
+          'rating', 'comment', 'anonymous', 'profileSnapshot',
+          'publicReviewId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'rating', 'comment', 'anonymous', 'profileSnapshot',
+          'publicReviewId', 'createdAt', 'updatedAt'
+        ])
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() <= 1000
+        && data.anonymous is bool
+        && data.publicReviewId is string
+        && data.publicReviewId.matches('[A-Za-z0-9]{20}')
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time
+        && data.profileSnapshot == {
+          'username': profile.get('username', ''),
+          'profileImageUrl': profile.get('profileImageUrl', null) == null
+            ? '' : profile.profileImageUrl,
+          'skillLevel': originalSkillLevel
+        }
+        && getAfter(
+          /databases/$(database)/documents/publicAppFeedback/$(data.publicReviewId)
+        ).data == feedbackPublicData(data);
+    }
+
+    match /appFeedback/{userId} {
+      allow read: if (isVerifiedUser() && request.auth.uid == userId) || isAdmin();
+      allow create: if isVerifiedUser() && request.auth.uid == userId
+                    && validFeedback(request.resource.data, userId)
+                    && request.resource.data.createdAt == request.time
+                    && !exists(
+                      /databases/$(database)/documents/publicAppFeedback/$(request.resource.data.publicReviewId)
+                    );
+      allow update: if isVerifiedUser() && request.auth.uid == userId
+                    && request.resource.data.publicReviewId == resource.data.publicReviewId
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && validFeedback(request.resource.data, userId);
+      allow delete: if isVerifiedUser() && request.auth.uid == userId
+                    && !existsAfter(
+                      /databases/$(database)/documents/publicAppFeedback/$(resource.data.publicReviewId)
+                    );
+    }
+
+    match /publicAppFeedback/{publicId} {
+      function matchesOwnReview() {
+        let source = getAfter(
+          /databases/$(database)/documents/appFeedback/$(request.auth.uid)
+        ).data;
+        return source.publicReviewId == publicId
+          && source.updatedAt == request.time
+          && request.resource.data == feedbackPublicData(source);
+      }
+
+      allow read: if true;
+      allow create, update: if isVerifiedUser() && matchesOwnReview();
+      allow delete: if isVerifiedUser()
+                    && get(
+                      /databases/$(database)/documents/appFeedback/$(request.auth.uid)
+                    ).data.publicReviewId == publicId
+                    && !existsAfter(
+                      /databases/$(database)/documents/appFeedback/$(request.auth.uid)
+                    );
+    }
+
     // Apps discover the current address; only trusted Admin SDK code can set it.
     match /appConfig/backend {
       allow get: if isVerifiedUser();
@@ -337,6 +419,54 @@ service cloud.firestore {
                       || validPracticeLevelUpdate()
                       || validAssessmentSkillLevelUpdate()
                     );
+
+      match /feedbackState/{documentId} {
+        function validState(data, previous) {
+          let count = data.get('promptCount', 0);
+          let oldCount = previous.get('promptCount', 0);
+          let lastPrompt = data.get('lastPromptAt', null);
+          let oldPrompt = previous.get('lastPromptAt', null);
+          let activity = data.get('lastCompletedActivityAt', null);
+          return data.keys().hasOnly([
+              'hasCompletedLesson', 'hasFinishedPerformance', 'hasSubmittedReview',
+              'neverAskAgain', 'lastCompletedActivityAt', 'promptCount', 'lastPromptAt'
+            ])
+            && data.get('hasCompletedLesson', false) is bool
+            && data.get('hasFinishedPerformance', false) is bool
+            && data.get('hasSubmittedReview', false) is bool
+            && data.get('neverAskAgain', false) is bool
+            && (!previous.get('hasCompletedLesson', false) || data.get('hasCompletedLesson', false))
+            && (!previous.get('hasFinishedPerformance', false) || data.get('hasFinishedPerformance', false))
+            && (!previous.get('hasSubmittedReview', false) || data.get('hasSubmittedReview', false))
+            && (!previous.get('neverAskAgain', false) || data.get('neverAskAgain', false))
+            && (activity == null || activity is timestamp)
+            && (activity == previous.get('lastCompletedActivityAt', null) || activity == request.time)
+            && count is int && count >= oldCount && count <= 2
+            && (lastPrompt == null || lastPrompt is timestamp)
+            && (
+              (count == oldCount && lastPrompt == oldPrompt)
+              || (
+                count == oldCount + 1 && lastPrompt == request.time
+                && data.get('hasCompletedLesson', false)
+                && data.get('hasFinishedPerformance', false)
+                && !data.get('hasSubmittedReview', false)
+                && !data.get('neverAskAgain', false)
+                && !exists(/databases/$(database)/documents/appFeedback/$(userId))
+                && (
+                  oldCount == 0
+                  || (oldPrompt is timestamp && activity is timestamp
+                      && request.time >= oldPrompt + duration.value(7, 'd')
+                      && activity > oldPrompt)
+                )
+              )
+            );
+        }
+
+        allow read: if ownsUser() && documentId == 'main';
+        allow create: if ownsUser() && documentId == 'main' && validState(request.resource.data, {});
+        allow update: if ownsUser() && documentId == 'main' && validState(request.resource.data, resource.data);
+        allow delete: if false;
+      }
 
       match /onboarding/{documentId} {
         function validFeatureFlags(data) {
@@ -1578,6 +1708,26 @@ service cloud.firestore {
                         );
         }
       }
+    }
+
+    match /compositionPlays/{playId} {
+      allow read: if isVerifiedUser() || isAdmin();
+
+      allow create: if isVerifiedUser()
+                    && request.resource.data.keys().hasAll(['postId', 'userId'])
+                    && request.resource.data.keys().hasOnly(['postId', 'userId'])
+                    && request.resource.data.postId is string
+                    && request.resource.data.postId.size() > 0
+                    && request.resource.data.userId == request.auth.uid
+                    && playId == request.resource.data.postId + '_' + request.auth.uid
+                    && exists(
+                         /databases/$(database)/documents/compositionPosts/$(request.resource.data.postId)
+                       )
+                    && get(
+                         /databases/$(database)/documents/compositionPosts/$(request.resource.data.postId)
+                       ).data.ownerId != request.auth.uid;
+
+      allow update, delete: if false;
     }
 
     match /savedCompositionPosts/{saveId} {

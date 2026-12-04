@@ -679,38 +679,41 @@ class _CaptureUploadSheetScreenState extends State<CaptureUploadSheetScreen> {
 
     try {
       await pdfrxFlutterInitialize();
-      final document = await PdfDocument.openData(pdf.bytes, sourceName: pdf.name);
-      try {
-      final pageCount = document.pages.length;
-      if (!mounted) return;
-
-      if (pageCount < 1) {
-        showSelectionMessage(context.l10n.pdfHasNoPages);
-        return;
-      }
-
-      if (pageCount > maxSheetPages) {
-        showSelectionMessage(
-          context.l10n.pdfPageLimit(pageCount, maxSheetPages),
-        );
-        return;
-      }
-
-      if (!mounted) return;
-
-      final accepted = await validateSheetSelection(
-        (onProgress, isCancelled) => sheetValidationService.validatePdf(
-          document,
-          onProgress: onProgress,
-          isCancelled: isCancelled,
-        ),
+      final document = await PdfDocument.openData(
+        pdf.bytes,
+        sourceName: pdf.name,
       );
-      if (!accepted || !mounted) return;
+      try {
+        final pageCount = document.pages.length;
+        if (!mounted) return;
 
-      setState(() {
-        selectedSheets = [pdf];
-        selectedPdfPageCount = pageCount;
-      });
+        if (pageCount < 1) {
+          showSelectionMessage(context.l10n.pdfHasNoPages);
+          return;
+        }
+
+        if (pageCount > maxSheetPages) {
+          showSelectionMessage(
+            context.l10n.pdfPageLimit(pageCount, maxSheetPages),
+          );
+          return;
+        }
+
+        if (!mounted) return;
+
+        final accepted = await validateSheetSelection(
+          (onProgress, isCancelled) => sheetValidationService.validatePdf(
+            document,
+            onProgress: onProgress,
+            isCancelled: isCancelled,
+          ),
+        );
+        if (!accepted || !mounted) return;
+
+        setState(() {
+          selectedSheets = [pdf];
+          selectedPdfPageCount = pageCount;
+        });
       } finally {
         await document.dispose();
       }
@@ -727,12 +730,16 @@ class _CaptureUploadSheetScreenState extends State<CaptureUploadSheetScreen> {
     Future<SheetMusicVerdict> Function(
       void Function(int page, int total) onProgress,
       bool Function() isCancelled,
-    ) validate,
+    )
+    validate,
   ) async {
     if (!mounted || isCheckingSheet) return false;
     setState(() => isCheckingSheet = true);
     final colors = AppThemeColors.fromDarkMode(isDarkMode);
-    final progress = ValueNotifier<({int page, int total})>((page: 1, total: 1));
+    final progress = ValueNotifier<({int page, int total})>((
+      page: 1,
+      total: 1,
+    ));
     final navigator = Navigator.of(context, rootNavigator: true);
     var cancelled = false;
     late final DialogRoute<void> route;
@@ -756,12 +763,10 @@ class _CaptureUploadSheetScreenState extends State<CaptureUploadSheetScreen> {
     try {
       final SheetMusicVerdict verdict;
       try {
-        verdict = await validate(
-          (page, total) {
-            if (mounted && !cancelled) progress.value = (page: page, total: total);
-          },
-          () => cancelled || !mounted,
-        );
+        verdict = await validate((page, total) {
+          if (mounted && !cancelled)
+            progress.value = (page: page, total: total);
+        }, () => cancelled || !mounted);
       } finally {
         if (route.isActive) navigator.removeRoute(route);
         progress.dispose();
@@ -769,12 +774,13 @@ class _CaptureUploadSheetScreenState extends State<CaptureUploadSheetScreen> {
       if (!mounted || cancelled) return false;
       if (verdict == SheetMusicVerdict.likelyMusic) return true;
       return await showDialog<bool>(
-        context: context,
-        builder: (_) => SheetMusicValidationDialog(
-          colors: colors,
-          isUncertain: verdict == SheetMusicVerdict.uncertain,
-        ),
-      ) == true;
+            context: context,
+            builder: (_) => SheetMusicValidationDialog(
+              colors: colors,
+              isUncertain: verdict == SheetMusicVerdict.uncertain,
+            ),
+          ) ==
+          true;
     } on SheetMusicValidationCancelled {
       return false;
     } catch (_) {
@@ -814,9 +820,11 @@ class _CaptureUploadSheetScreenState extends State<CaptureUploadSheetScreen> {
     } on PlatformException catch (error) {
       if (!mounted) return;
       final code = error.code.toLowerCase();
-      final permissionDenied = code.contains('camera') &&
-          (code.contains('denied') || code.contains('restricted') ||
-           code.contains('permission'));
+      final permissionDenied =
+          code.contains('camera') &&
+          (code.contains('denied') ||
+              code.contains('restricted') ||
+              code.contains('permission'));
       showSelectionMessage(
         permissionDenied
             ? context.l10n.sheetCameraPermissionDenied

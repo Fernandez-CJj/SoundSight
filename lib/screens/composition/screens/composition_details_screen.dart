@@ -2,6 +2,7 @@ import 'package:soundsight/screens/onboarding/widgets/screen_feature_tour.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:soundsight/services/processing_job_service.dart';
 import 'package:soundsight/widgets/processing_job_card.dart';
+import 'package:soundsight/widgets/music_progress_dialog.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -62,7 +63,6 @@ class _CompositionDetailsScreenState extends State<CompositionDetailsScreen> {
   bool isPreparingPlayback = false;
   bool isPublishing = false;
   bool isGeneratingFiles = false;
-  CompositionPublicationAction? activePublicationAction;
 
   int playbackRunId = 0;
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? jobSubscription;
@@ -171,7 +171,7 @@ class _CompositionDetailsScreenState extends State<CompositionDetailsScreen> {
                         const Gap(AppSpacing.sm),
                         Text(
                           context.l10n.deleteComposition,
-                          style: TextStyle(color: colors.primaryColor),
+                          style: TextStyle(color: colors.destructiveColor),
                         ),
                       ],
                     ),
@@ -943,8 +943,6 @@ class _CompositionDetailsScreenState extends State<CompositionDetailsScreen> {
               final isPublishingUpdate =
                   publicationAction ==
                   CompositionPublicationAction.publishUpdate;
-              final mainActionIsLoading =
-                  isPublishing && activePublicationAction == publicationAction;
 
               return Column(
                 children: [
@@ -952,21 +950,13 @@ class _CompositionDetailsScreenState extends State<CompositionDetailsScreen> {
                     colors: colors,
                     title: isCheckingPublication
                         ? context.l10n.checkingPublicationStatus
-                        : mainActionIsLoading
-                        ? publicationAction ==
-                                  CompositionPublicationAction.publishUpdate
-                              ? context.l10n.publishingUpdateProgress
-                              : publicationAction ==
-                                    CompositionPublicationAction.unpublish
-                              ? context.l10n.unpublishingProgress
-                              : context.l10n.publishingProgress
                         : isPublishingUpdate
                         ? context.l10n.publishUpdate
                         : publicationAction ==
                               CompositionPublicationAction.unpublish
                         ? context.l10n.unpublishComposition
                         : context.l10n.publishComposition,
-                    isLoading: mainActionIsLoading || isCheckingPublication,
+                    isLoading: isCheckingPublication,
                     onTap:
                         isDeleting ||
                             isPlaying ||
@@ -981,16 +971,7 @@ class _CompositionDetailsScreenState extends State<CompositionDetailsScreen> {
                     Divider(height: 1, color: colors.borderColor),
                     buildActionRow(
                       colors: colors,
-                      title:
-                          isPublishing &&
-                              activePublicationAction ==
-                                  CompositionPublicationAction.unpublish
-                          ? context.l10n.unpublishingProgress
-                          : context.l10n.unpublishComposition,
-                      isLoading:
-                          isPublishing &&
-                          activePublicationAction ==
-                              CompositionPublicationAction.unpublish,
+                      title: context.l10n.unpublishComposition,
                       onTap:
                           composition.hasActiveJob ||
                               isDeleting ||
@@ -1028,6 +1009,7 @@ class _CompositionDetailsScreenState extends State<CompositionDetailsScreen> {
             title: isDeleting
                 ? context.l10n.deletingProgress
                 : context.l10n.deleteComposition,
+            titleColor: colors.destructiveColor,
             isLoading: isDeleting,
             onTap:
                 composition.hasActiveJob ||
@@ -1046,6 +1028,7 @@ class _CompositionDetailsScreenState extends State<CompositionDetailsScreen> {
     required AppThemeColors colors,
     required String title,
     required VoidCallback? onTap,
+    Color? titleColor,
     bool isLoading = false,
   }) {
     final isEnabled = onTap != null;
@@ -1070,7 +1053,7 @@ class _CompositionDetailsScreenState extends State<CompositionDetailsScreen> {
                       title,
                       style: TextStyle(
                         color: isEnabled
-                            ? colors.primaryColor
+                            ? titleColor ?? colors.primaryColor
                             : colors.secondaryTextColor,
                         fontSize: AppTextSizes.body,
                         fontWeight: FontWeight.w600,
@@ -1276,6 +1259,7 @@ class _CompositionDetailsScreenState extends State<CompositionDetailsScreen> {
   Future<void> changeCompositionPublication(
     CompositionPublicationAction action,
   ) async {
+    if (isPublishing || isDeleting) return;
     final isUnpublishing = action == CompositionPublicationAction.unpublish;
     final isPublishingUpdate =
         action == CompositionPublicationAction.publishUpdate;
@@ -1314,21 +1298,20 @@ class _CompositionDetailsScreenState extends State<CompositionDetailsScreen> {
       },
     );
 
-    if (shouldChangePublication != true || !mounted) return;
+    if (shouldChangePublication != true || !mounted || isPublishing) return;
 
     setState(() {
       isPublishing = true;
-      activePublicationAction = action;
     });
 
     try {
-      if (isUnpublishing) {
-        await publishService.unpublishComposition(
-          compositionId: composition.id,
-        );
-      } else {
-        await publishService.publishComposition(composition);
-      }
+      await withPublicationProgress(action, () async {
+        if (isUnpublishing) {
+          await publishService.unpublishComposition(compositionId: composition.id);
+        } else {
+          await publishService.publishComposition(composition);
+        }
+      });
 
       if (!mounted) return;
 
@@ -1365,9 +1348,37 @@ class _CompositionDetailsScreenState extends State<CompositionDetailsScreen> {
       if (mounted) {
         setState(() {
           isPublishing = false;
-          activePublicationAction = null;
         });
       }
+    }
+  }
+
+  Future<void> withPublicationProgress(
+    CompositionPublicationAction action,
+    Future<void> Function() publish,
+  ) async {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final title = switch (action) {
+      CompositionPublicationAction.publish => context.l10n.publishingProgress,
+      CompositionPublicationAction.publishUpdate => context.l10n.publishingUpdateProgress,
+      CompositionPublicationAction.unpublish => context.l10n.unpublishingProgress,
+    };
+    final route = DialogRoute<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => MusicProgressDialog(
+        colors: widget.colors,
+        title: title,
+        message: dialogContext.l10n.keepScreenOpen,
+        icon: action == CompositionPublicationAction.unpublish
+            ? Icons.public_off_rounded : Icons.publish_rounded,
+      ),
+    );
+    unawaited(navigator.push(route));
+    try {
+      await publish();
+    } finally {
+      if (route.isActive) navigator.removeRoute(route);
     }
   }
 

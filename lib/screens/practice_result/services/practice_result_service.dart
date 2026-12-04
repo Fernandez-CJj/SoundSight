@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/practice_result_models.dart';
+import 'package:soundsight/screens/feedback/services/app_feedback_service.dart';
 
 class PracticeResultService {
   PracticeResultService({
@@ -118,6 +121,7 @@ class PracticeResultService {
       }
 
       await resultReference.update({'storageStatus': 'complete'});
+      unawaited(AppFeedbackService(firestore: firestore, auth: firebaseAuth).recordActivity(performance: true));
       return resultReference.id;
     } catch (_) {
       await _deleteResultReference(resultReference, ignoreFailures: true);

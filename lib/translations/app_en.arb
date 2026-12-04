@@ -1,5 +1,35 @@
 {
   "@@locale": "en",
+  "feedbackTitle": "Review SoundSight",
+  "feedbackYourReview": "Your review",
+  "feedbackEntryDescription": "Share your experience with SoundSight.",
+  "feedbackManageDescription": "View, edit, or delete your public review.",
+  "feedbackIntroduction": "How has your experience with SoundSight been? Your rating is required; a written comment is optional.",
+  "feedbackRatingLabel": "Overall experience",
+  "feedbackRatingOption": "{count} out of 5 stars",
+  "@feedbackRatingOption": {"placeholders": {"count": {"type": "int"}}},
+  "feedbackCommentLabel": "Comment (optional)",
+  "feedbackCommentHint": "What worked well? What could we improve?",
+  "feedbackAnonymous": "Publish anonymously",
+  "feedbackAnonymousDescription": "Hide your display name and profile photo. Your skill level remains visible.",
+  "feedbackPublicNotice": "Publishing makes your rating, comment, display name, profile photo, and skill level public on the SoundSight website. Anonymous reviews hide your name and photo. You can edit or delete your review from Help Center.",
+  "feedbackRegistrationNotice": "Giving feedback is optional. Reviews you choose to publish appear publicly on the SoundSight website with your display name, photo, and skill level. You can publish anonymously to hide your name and photo.",
+  "feedbackPublish": "Publish review",
+  "feedbackUpdate": "Update review",
+  "feedbackPublishing": "Publishing your review...",
+  "feedbackPublished": "Your review is published. Thank you for sharing your experience.",
+  "feedbackSelectRating": "Choose a star rating before publishing.",
+  "feedbackLoadFailed": "Your review could not be loaded. Check your connection and try again.",
+  "feedbackSaveFailed": "Your review could not be published. Your entries are still here; please try again.",
+  "feedbackDeleteTitle": "Delete review",
+  "feedbackDeleteDescription": "Remove your review from SoundSight and its website? You can write another review later.",
+  "feedbackDeleted": "Your review has been deleted.",
+  "feedbackDeleteFailed": "Your review could not be deleted. Please try again.",
+  "feedbackRetry": "Try again",
+  "feedbackInvitationTitle": "Share your SoundSight experience",
+  "feedbackInvitationDescription": "You have tried a lesson and a performance. Would you like to write a public review? This is optional, and you can also review SoundSight anytime from Help Center.",
+  "feedbackNotNow": "Not now",
+  "feedbackNeverAsk": "Don't ask again",
   "featureTourReplayBody": "Open the Help Center, choose a feature, and follow its guide one step at a time.",
   "featureTourSheetsAddBody": "Tap the plus sign to add music. You can choose a file, take a photo, or pick a piano recording.",
   "featureTourSheetsLibraryBody": "Your music pages live here. The newest ones come first. Each card tells you the song name and when you added it.",
@@ -45,7 +75,25 @@
     }
   },
   "publishedSortLabel": "Sort by",
-  "publishedSortMostLiked": "Most liked",
+  "publishedCompositionsLabel": "Compositions",
+  "publishedCompositionCount": "{count, plural, =1{1 composition} other{{count} compositions}}",
+  "@publishedCompositionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "publishedSortMostPlayed": "Most played",
+  "publishedPlayCount": "{count, plural, =1{1 play} other{{count} plays}}",
+  "@publishedPlayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "publishedUniquePlaysTooltip": "Each listener is counted once per composition.",
   "publishedSortNewest": "Newest",
   "drawerHome": "Home",
   "searchMusic": "Search music",

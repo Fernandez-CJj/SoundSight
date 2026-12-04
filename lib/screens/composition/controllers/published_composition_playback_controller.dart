@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:soundsight/screens/composition/models/published_composition.dart';
+import 'package:soundsight/screens/composition/services/published_composition_play_service.dart';
 import 'package:soundsight/screens/composition/services/published_composition_service.dart';
 import 'package:soundsight/screens/players/services/score_audio_playback_service.dart';
 
@@ -9,12 +10,15 @@ class PublishedCompositionPlaybackController extends ChangeNotifier {
   PublishedCompositionPlaybackController({
     ScoreAudioPlaybackService? playbackService,
     PublishedCompositionService? publishedCompositionService,
+    PublishedCompositionPlayService? playService,
   }) : playbackService = playbackService ?? ScoreAudioPlaybackService(),
        publishedCompositionService =
-           publishedCompositionService ?? PublishedCompositionService();
+           publishedCompositionService ?? PublishedCompositionService(),
+       playService = playService ?? PublishedCompositionPlayService();
 
   final ScoreAudioPlaybackService playbackService;
   final PublishedCompositionService publishedCompositionService;
+  final PublishedCompositionPlayService playService;
 
   String? playingVersionId;
   bool isBusy = false;
@@ -79,6 +83,7 @@ class PublishedCompositionPlaybackController extends ChangeNotifier {
 
             playbackStarted = true;
             isBusy = false;
+            unawaited(playService.recordPlay(publishedComposition));
             notifySafely();
             onPlaybackStarted?.call();
           },

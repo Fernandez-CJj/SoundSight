@@ -57,4 +57,14 @@ def unpublishComposition(
 
     postReference.delete()
 
+    # Remove the post first so clients cannot add plays during cleanup.
+    for playDocument in database.collection(
+        "compositionPlays"
+    ).where(
+        "postId",
+        "==",
+        compositionId,
+    ).stream():
+        playDocument.reference.delete()
+
     return True

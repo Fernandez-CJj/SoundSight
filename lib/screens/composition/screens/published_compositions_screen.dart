@@ -9,15 +9,14 @@ import 'package:soundsight/localization/localization_extension.dart';
 import 'package:soundsight/screens/composition/controllers/published_composition_playback_controller.dart';
 import 'package:soundsight/screens/composition/services/composition_publish_service.dart';
 import 'package:soundsight/screens/composition/models/published_composition.dart';
-import 'package:soundsight/screens/composition/widgets/published_composition_card.dart';
-import 'package:soundsight/screens/composition/screens/published_composition_comments_screen.dart';
+import 'package:soundsight/screens/composition/widgets/published_composition_list_card.dart';
 import 'package:soundsight/screens/composition/services/published_composition_feed_service.dart';
 import 'package:soundsight/screens/composition/screens/published_composition_viewer_screen.dart';
 import 'package:soundsight/screens/composition/dialogs/unpublish_composition_dialog.dart';
 import 'package:soundsight/theme/app_theme_colors.dart';
 import 'package:soundsight/widgets/drawer.dart';
 
-enum PublishedCompositionSort { mostLiked, newest }
+enum PublishedCompositionSort { mostPlayed, newest }
 
 class PublishedCompositionsScreen extends StatefulWidget {
   const PublishedCompositionsScreen({
@@ -48,7 +47,7 @@ class _PublishedCompositionsScreenState
   late final String? userId;
 
   Stream<PublishedCompositionFeed>? compositionsStream;
-  PublishedCompositionSort selectedSort = PublishedCompositionSort.mostLiked;
+  PublishedCompositionSort selectedSort = PublishedCompositionSort.mostPlayed;
 
   @override
   void initState() {
@@ -132,11 +131,11 @@ class _PublishedCompositionsScreenState
                     if (firstIsOwn != secondIsOwn) return firstIsOwn ? -1 : 1;
 
                     if (!firstIsOwn &&
-                        selectedSort == PublishedCompositionSort.mostLiked) {
-                      final likesOrder = feed.likesFor(second).compareTo(
-                        feed.likesFor(first),
+                        selectedSort == PublishedCompositionSort.mostPlayed) {
+                      final playsOrder = feed.playsFor(second).compareTo(
+                        feed.playsFor(first),
                       );
-                      if (likesOrder != 0) return likesOrder;
+                      if (playsOrder != 0) return playsOrder;
                     }
 
                     final firstDate = first.publishedAt;
@@ -152,13 +151,14 @@ class _PublishedCompositionsScreenState
                 }
 
                 _tutorialComposition = compositions.isEmpty ? null : compositions.first;
-                if (compositions.isEmpty) {
+                if (feed == null) {
                   return buildEmptyState(colors);
                 }
 
                 return buildCompositionList(
                   colors,
                   compositions,
+                  feed,
                 );
               },
             ),
@@ -177,38 +177,52 @@ class _PublishedCompositionsScreenState
   Widget buildCompositionList(
     AppThemeColors colors,
     List<PublishedComposition> compositions,
+    PublishedCompositionFeed feed,
   ) {
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.md,
-        AppSpacing.xl,
-      ),
-      itemCount: (compositions.length / 2).ceil() + 1,
-      separatorBuilder: (_, index) {
-        return Gap(index == 0 ? AppSpacing.md : AppSpacing.sm);
-      },
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return buildListHeader(
-            colors,
-            compositions.length,
-          );
-        }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final contentWidth = constraints.maxWidth - AppSpacing.md * 2;
+        final useTwoColumns = contentWidth >= 320 &&
+            MediaQuery.textScalerOf(context).scale(AppTextSizes.body) <= 20;
+        final columns = useTwoColumns ? 2 : 1;
+        final rowCount = (compositions.length + columns - 1) ~/ columns;
 
-        final firstIndex = (index - 1) * 2;
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: buildCompositionCard(colors, compositions[firstIndex])),
-            const Gap(AppSpacing.sm),
-            Expanded(
-              child: firstIndex + 1 < compositions.length
-                  ? buildCompositionCard(colors, compositions[firstIndex + 1])
-                  : const SizedBox.shrink(),
-            ),
-          ],
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.xl,
+          ),
+          itemCount: compositions.isEmpty ? 2 : rowCount + 1,
+          separatorBuilder: (_, _) => const Gap(AppSpacing.sm),
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              return buildListHeader(colors, compositions.length);
+            }
+            if (compositions.isEmpty) return buildEmptyState(colors);
+
+            final firstIndex = (index - 1) * columns;
+            final first = compositions[firstIndex];
+            final firstCard = buildCompositionCard(colors, first, feed.playsFor(first));
+            if (!useTwoColumns) return firstCard;
+
+            final second = firstIndex + 1 < compositions.length
+                ? compositions[firstIndex + 1]
+                : null;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: firstCard),
+                const Gap(AppSpacing.sm),
+                Expanded(
+                  child: second == null
+                      ? const SizedBox.shrink()
+                      : buildCompositionCard(colors, second, feed.playsFor(second)),
+                ),
+              ],
+            );
+          },
         );
       },
     );
@@ -217,14 +231,13 @@ class _PublishedCompositionsScreenState
   Widget buildCompositionCard(
     AppThemeColors colors,
     PublishedComposition composition,
+    int playCount,
   ) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return PublishedCompositionCard(
+    return PublishedCompositionListCard(
           key: ValueKey(composition.id),
-          compact: constraints.maxWidth < 300,
           colors: colors,
           composition: composition,
+          playCount: playCount,
           canUnpublish: composition.ownerId == userId,
           isUnpublishing: unpublishingCompositionIds.contains(
             composition.id,
@@ -237,14 +250,9 @@ class _PublishedCompositionsScreenState
           onPlay: () {
             playComposition(composition);
           },
-          onComments: () {
-            openComments(colors, composition);
-          },
           onUnpublish: () {
             unpublishComposition(colors, composition);
           },
-        );
-      },
     );
   }
 
@@ -252,95 +260,201 @@ class _PublishedCompositionsScreenState
     AppThemeColors colors,
     int compositionCount,
   ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.l10n.exploreMusic,
-                style: TextStyle(
-                  color: colors.primaryColor,
-                  fontSize: AppTextSizes.screenTitle,
-                  fontWeight: FontWeight.w700,
-                ),
+          child: Semantics(
+            label: context.l10n.publishedCompositionCount(compositionCount),
+            child: ExcludeSemantics(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      context.l10n.publishedCompositionsLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: colors.primaryColor,
+                        fontSize: AppTextSizes.label,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const Gap(AppSpacing.sm),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.primaryColor.withValues(alpha: 0.07),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: Text(
+                      '$compositionCount',
+                      style: TextStyle(
+                        color: colors.primaryColor,
+                        fontSize: AppTextSizes.caption,
+                        fontWeight: FontWeight.w700,
+                        height: 1,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const Gap(AppSpacing.xs),
-              Text(
-                context.l10n.exploreMusicDescription,
-                style: TextStyle(
-                  color: colors.secondaryTextColor,
-                  fontSize: AppTextSizes.label,
-                  height: 1.4,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
         const Gap(AppSpacing.sm),
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            color: colors.primaryColor,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-          ),
-          child: Text(
-            '$compositionCount',
-            style: TextStyle(
-              color: colors.backgroundColor,
-              fontSize: AppTextSizes.caption,
-              fontWeight: FontWeight.w700,
+        FeatureTourTarget(
+          id: 'sort',
+          child: OutlinedButton(
+            onPressed: () => showCompositionFilters(colors),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: colors.primaryColor,
+              side: BorderSide(color: colors.borderColor),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.tune_rounded, size: 18),
+                const Gap(AppSpacing.xs),
+                Text(context.l10n.practiceResultsFilters),
+                if (selectedSort != PublishedCompositionSort.mostPlayed) ...[
+                  const Gap(AppSpacing.xs),
+                  Container(
+                    width: 20,
+                    height: 20,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: colors.primaryColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '1',
+                      style: TextStyle(
+                        color: colors.backgroundColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),
-      ],
-        ),
-        const Gap(AppSpacing.md),
-        FeatureTourTarget(id: 'sort', child: DropdownButtonFormField<PublishedCompositionSort>(
-          initialValue: selectedSort,
-          isExpanded: true,
-          dropdownColor: colors.surfaceColor,
-          style: TextStyle(color: colors.primaryColor),
-          decoration: InputDecoration(
-            labelText: context.l10n.publishedSortLabel,
-            labelStyle: TextStyle(color: colors.secondaryTextColor),
-            prefixIcon: Icon(Icons.sort_rounded, color: colors.primaryColor),
-            filled: true,
-            fillColor: colors.surfaceColor,
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: BorderSide(color: colors.borderColor),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: BorderSide(color: colors.primaryColor),
-            ),
-          ),
-          items: [
-            DropdownMenuItem(
-              value: PublishedCompositionSort.mostLiked,
-              child: Text(context.l10n.publishedSortMostLiked),
-            ),
-            DropdownMenuItem(
-              value: PublishedCompositionSort.newest,
-              child: Text(context.l10n.publishedSortNewest),
-            ),
-          ],
-          onChanged: (value) {
-            if (value == null || value == selectedSort) return;
-            setState(() => selectedSort = value);
-          },
-        )),
       ],
     );
+  }
+
+  Future<void> showCompositionFilters(AppThemeColors colors) async {
+    var pendingSort = selectedSort;
+    final result = await showModalBottomSheet<PublishedCompositionSort>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: colors.surfaceColor,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, refreshSheet) => SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        sheetContext.l10n.practiceResultsFilterAndSort,
+                        style: TextStyle(
+                          color: colors.primaryColor,
+                          fontSize: AppTextSizes.sectionTitle,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: sheetContext.l10n.practiceResultsCloseFilters,
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                      color: colors.primaryColor,
+                    ),
+                  ],
+                ),
+                Divider(height: 1, color: colors.borderColor),
+                const Gap(AppSpacing.md),
+                Text(
+                  sheetContext.l10n.publishedSortLabel,
+                  style: TextStyle(color: colors.primaryColor, fontWeight: FontWeight.w700),
+                ),
+                const Gap(AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: PublishedCompositionSort.values.map((sort) {
+                    final selected = pendingSort == sort;
+                    return ChoiceChip(
+                      selected: selected,
+                      showCheckmark: false,
+                      label: Text(sort == PublishedCompositionSort.mostPlayed
+                          ? sheetContext.l10n.publishedSortMostPlayed
+                          : sheetContext.l10n.publishedSortNewest),
+                      onSelected: (_) => refreshSheet(() => pendingSort = sort),
+                      selectedColor: colors.primaryColor,
+                      backgroundColor: colors.backgroundColor,
+                      side: BorderSide(color: colors.borderColor),
+                      labelStyle: TextStyle(
+                        color: selected ? colors.backgroundColor : colors.primaryColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    );
+                  }).toList(growable: false),
+                ),
+                const Gap(AppSpacing.md),
+                Divider(height: 1, color: colors.borderColor),
+                const Gap(AppSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => refreshSheet(() => pendingSort = PublishedCompositionSort.mostPlayed),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: colors.primaryColor,
+                          side: BorderSide(color: colors.borderColor),
+                        ),
+                        child: Text(sheetContext.l10n.practiceResultsReset, textAlign: TextAlign.center),
+                      ),
+                    ),
+                    const Gap(AppSpacing.sm),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => Navigator.of(sheetContext).pop(pendingSort),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: colors.primaryColor,
+                          foregroundColor: colors.backgroundColor,
+                        ),
+                        child: Text(sheetContext.l10n.practiceResultsApplyFilters, textAlign: TextAlign.center),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!mounted || result == null || result == selectedSort) return;
+    setState(() => selectedSort = result);
   }
 
   Widget buildEmptyState(AppThemeColors colors) {
@@ -463,20 +577,6 @@ class _PublishedCompositionsScreenState
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => PublishedCompositionViewerScreen(
-          colors: colors,
-          composition: composition,
-        ),
-      ),
-    );
-  }
-
-  void openComments(
-    AppThemeColors colors,
-    PublishedComposition composition,
-  ) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => PublishedCompositionCommentsScreen(
           colors: colors,
           composition: composition,
         ),

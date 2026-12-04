@@ -2,48 +2,45 @@ import 'dart:async';
 
 import 'package:soundsight/screens/composition/models/published_composition.dart';
 import 'package:soundsight/screens/composition/services/published_composition_service.dart';
-import 'package:soundsight/screens/composition/services/published_composition_social_service.dart';
+import 'package:soundsight/screens/composition/services/published_composition_play_service.dart';
 
 class PublishedCompositionFeed {
   PublishedCompositionFeed(
     List<PublishedComposition> compositions,
-    Map<String, int> likeCounts,
+    Map<String, int> playCounts,
   ) : compositions = List.unmodifiable(compositions),
-      _likeCounts = Map.unmodifiable(likeCounts);
+      _playCounts = Map.unmodifiable(playCounts);
 
   final List<PublishedComposition> compositions;
-  final Map<String, int> _likeCounts;
+  final Map<String, int> _playCounts;
 
-  static String versionId(PublishedComposition composition) =>
-      '${composition.id}/${composition.currentVersion}';
-
-  int likesFor(PublishedComposition composition) =>
-      _likeCounts[versionId(composition)] ?? 0;
+  int playsFor(PublishedComposition composition) =>
+      _playCounts[composition.id] ?? 0;
 }
 
 class PublishedCompositionFeedService {
   final PublishedCompositionService compositionService =
       PublishedCompositionService();
-  final PublishedCompositionSocialService socialService =
-      PublishedCompositionSocialService();
+  final PublishedCompositionPlayService playService =
+      PublishedCompositionPlayService();
 
   Stream<PublishedCompositionFeed> watch() {
     late final StreamController<PublishedCompositionFeed> controller;
     StreamSubscription<List<PublishedComposition>>? compositionsSubscription;
-    final likeSubscriptions = <String, StreamSubscription<int>>{};
-    final likeCounts = <String, int>{};
-    final readyVersionIds = <String>{};
+    final playSubscriptions = <String, StreamSubscription<int>>{};
+    final playCounts = <String, int>{};
+    final readyPostIds = <String>{};
     var compositions = <PublishedComposition>[];
     var cancelled = false;
 
     void emitFeed() {
       if (cancelled ||
-          !readyVersionIds.containsAll(
-            compositions.map(PublishedCompositionFeed.versionId),
+          !readyPostIds.containsAll(
+            compositions.map((composition) => composition.id),
           )) {
         return;
       }
-      controller.add(PublishedCompositionFeed(compositions, likeCounts));
+      controller.add(PublishedCompositionFeed(compositions, playCounts));
     }
 
     void reportError(Object error, StackTrace stackTrace) {
@@ -57,28 +54,28 @@ class PublishedCompositionFeedService {
             .listen((updatedCompositions) {
               if (cancelled) return;
               compositions = updatedCompositions;
-              final activeVersionIds = compositions
-                  .map(PublishedCompositionFeed.versionId)
+              final activePostIds = compositions
+                  .map((composition) => composition.id)
                   .toSet();
 
-              for (final versionId in likeSubscriptions.keys.toList()) {
-                if (activeVersionIds.contains(versionId)) continue;
-                unawaited(likeSubscriptions.remove(versionId)!.cancel());
-                likeCounts.remove(versionId);
-                readyVersionIds.remove(versionId);
+              for (final postId in playSubscriptions.keys.toList()) {
+                if (activePostIds.contains(postId)) continue;
+                unawaited(playSubscriptions.remove(postId)!.cancel());
+                playCounts.remove(postId);
+                readyPostIds.remove(postId);
               }
 
               for (final composition in compositions) {
-                final versionId = PublishedCompositionFeed.versionId(composition);
-                if (likeSubscriptions.containsKey(versionId)) continue;
-                likeSubscriptions[versionId] = socialService
-                    .getLikeCount(composition.id, composition.currentVersion)
+                final postId = composition.id;
+                if (playSubscriptions.containsKey(postId)) continue;
+                playSubscriptions[postId] = playService
+                    .getPlayCount(composition)
                     .listen((count) {
-                      if (cancelled || !activeVersionIds.contains(versionId)) {
+                      if (cancelled || !playSubscriptions.containsKey(postId)) {
                         return;
                       }
-                      likeCounts[versionId] = count;
-                      readyVersionIds.add(versionId);
+                      playCounts[postId] = count;
+                      readyPostIds.add(postId);
                       emitFeed();
                     }, onError: reportError);
               }
@@ -90,9 +87,9 @@ class PublishedCompositionFeedService {
         cancelled = true;
         await compositionsSubscription?.cancel();
         await Future.wait(
-          likeSubscriptions.values.map((subscription) => subscription.cancel()),
+          playSubscriptions.values.map((subscription) => subscription.cancel()),
         );
-        likeSubscriptions.clear();
+        playSubscriptions.clear();
       },
     );
 

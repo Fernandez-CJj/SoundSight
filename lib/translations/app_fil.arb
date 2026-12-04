@@ -1,5 +1,35 @@
 {
   "@@locale": "fil",
+  "feedbackTitle": "Magbigay ng review sa SoundSight",
+  "feedbackYourReview": "Iyong review",
+  "feedbackEntryDescription": "Ibahagi ang iyong karanasan sa SoundSight.",
+  "feedbackManageDescription": "Tingnan, i-edit, o burahin ang iyong pampublikong review.",
+  "feedbackIntroduction": "Kumusta ang iyong karanasan sa SoundSight? Kailangan ang rating; opsyonal ang komento.",
+  "feedbackRatingLabel": "Pangkalahatang karanasan",
+  "feedbackRatingOption": "{count} sa 5 bituin",
+  "@feedbackRatingOption": {"placeholders": {"count": {"type": "int"}}},
+  "feedbackCommentLabel": "Komento (opsyonal)",
+  "feedbackCommentHint": "Ano ang nagustuhan mo? Ano ang maaari naming pagbutihin?",
+  "feedbackAnonymous": "I-publish nang anonymous",
+  "feedbackAnonymousDescription": "Itago ang iyong pangalan at larawan. Makikita pa rin ang iyong antas ng kasanayan.",
+  "feedbackPublicNotice": "Kapag nag-publish ka, makikita ng publiko sa website ng SoundSight ang iyong rating, komento, pangalan, larawan, at antas ng kasanayan. Itinatago ng anonymous na review ang pangalan at larawan. Maaari mong i-edit o burahin ang review sa Help Center.",
+  "feedbackRegistrationNotice": "Opsyonal ang pagbibigay ng feedback. Ang mga review na ipa-publish mo ay makikita ng publiko sa website ng SoundSight kasama ang iyong pangalan, larawan, at antas ng kasanayan. Maaari kang mag-publish nang anonymous upang itago ang pangalan at larawan.",
+  "feedbackPublish": "I-publish ang review",
+  "feedbackUpdate": "I-update ang review",
+  "feedbackPublishing": "Ipinapublish ang iyong review...",
+  "feedbackPublished": "Nai-publish na ang iyong review. Salamat sa pagbabahagi ng iyong karanasan.",
+  "feedbackSelectRating": "Pumili muna ng rating bago mag-publish.",
+  "feedbackLoadFailed": "Hindi ma-load ang iyong review. Suriin ang koneksyon at subukang muli.",
+  "feedbackSaveFailed": "Hindi ma-publish ang iyong review. Nandito pa ang iyong isinulat; subukang muli.",
+  "feedbackDeleteTitle": "Burahin ang review",
+  "feedbackDeleteDescription": "Alisin ang iyong review sa SoundSight at sa website nito? Maaari kang sumulat muli sa susunod.",
+  "feedbackDeleted": "Nabura na ang iyong review.",
+  "feedbackDeleteFailed": "Hindi mabura ang iyong review. Subukang muli.",
+  "feedbackRetry": "Subukang muli",
+  "feedbackInvitationTitle": "Ibahagi ang iyong karanasan sa SoundSight",
+  "feedbackInvitationDescription": "Nasubukan mo na ang isang aralin at performance. Nais mo bang sumulat ng pampublikong review? Opsyonal ito, at maaari ka ring magbigay ng review anumang oras sa Help Center.",
+  "feedbackNotNow": "Hindi ngayon",
+  "feedbackNeverAsk": "Huwag nang itanong muli",
   "helpManualCompositionTitle": "Manual na komposisyon",
   "helpManualCompositionDescription": "Isulat, pakinggan, at i-save ang sariling mga nota.",
   "helpRecordingCompositionTitle": "Pag-record ng komposisyon",
@@ -52,7 +82,25 @@
     }
   },
   "publishedSortLabel": "Ayusin ayon sa",
-  "publishedSortMostLiked": "Pinakamaraming like",
+  "publishedCompositionsLabel": "Mga komposisyon",
+  "publishedCompositionCount": "{count} komposisyon",
+  "@publishedCompositionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "publishedSortMostPlayed": "Pinakamaraming pinatugtog",
+  "publishedPlayCount": "{count} na pag-play",
+  "@publishedPlayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "publishedUniquePlaysTooltip": "Isang beses lang binibilang ang bawat tagapakinig sa bawat komposisyon.",
   "publishedSortNewest": "Pinakabago",
   "drawerHome": "Pangunahing Pahina",
   "searchMusic": "Maghanap ng musika",

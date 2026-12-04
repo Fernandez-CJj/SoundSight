@@ -55,9 +55,8 @@ final featureTourCatalog = <String, List<FeatureTourHint>>{
     FeatureTourHint('actions', 'What comes next?', 'Ano ang susunod?', 'You can play or share your song here. For a manual composition, choose Edit Composition to change its notes. The editor has its own guide.', 'Maaari mong tugtugin o ibahagi ang kanta. Para sa manual na komposisyon, piliin ang Edit Composition para baguhin ang mga nota. May sariling gabay ang editor.'),
   ],
   'published_compositions': [
-    FeatureTourHint('sort', 'Pick what comes first', 'Piliin ang mauuna', 'Your own shared songs come first. Choose Most liked to see popular songs, or Newest to see recent ones.', 'Nauuna ang sarili mong ibinahaging kanta. Piliin ang Pinakamaraming like o Pinakabago para sa ibang kanta.'),
+    FeatureTourHint('sort', 'Pick what comes first', 'Piliin ang mauuna', 'Your own shared songs come first. Open Filters, choose Most played or Newest, then tap Apply Filters.', 'Nauuna ang sarili mong ibinahaging kanta. Buksan ang Mga Filter, piliin ang Pinakamaraming pinatugtog o Pinakabago, at i-tap ang Ilapat ang mga Filter.'),
     FeatureTourHint('card_info', 'Songs from other people', 'Mga kanta ng ibang tao', 'Tap a song to see who made it and to look at its music pages.', 'I-tap ang kanta para malaman kung sino ang gumawa at makita ang mga pahina nito.'),
-    FeatureTourHint('social', 'Like, talk, and save', 'Mag-like, mag-usap, at mag-save', 'Tap the heart if you like a song. Leave a kind message, or save the song to find it later.', 'I-tap ang puso kung gusto mo ang kanta. Mag-iwan ng mabait na mensahe o i-save para mahanap muli.'),
     FeatureTourHint('play', 'Listen or look inside', 'Makinig o tumingin sa loob', 'Tap Play to listen. Tap Next to open this song and see its music pages.', 'I-tap ang Play para makinig. I-tap ang Susunod para buksan ang kanta at makita ang mga pahina nito.'),
     FeatureTourHint('empty', 'Shared songs go here', 'Dito ang mga ibinahaging kanta', 'There are no shared songs to show yet. You can share one of your own songs when it is ready.', 'Wala pang maipakitang ibinahaging kanta. Maaari mong ibahagi ang sarili mong kanta kapag handa na.'),
   ],

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="styles.css" />
     <script src="config.js" defer></script>
     <script src="script.js" defer></script>
+    <script src="testimonials.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -325,7 +326,7 @@
         aria-labelledby="testimonials-title"
       >
         <div class="section-heading">
-          <div><h2 id="testimonials-title">What our users say</h2></div>
+          <div><h2 id="testimonials-title" tabindex="-1">What our users say</h2></div>
           <div class="testimonial-controls" data-testimonial-controls hidden>
             <button
               class="testimonial-arrow testimonial-previous"
@@ -348,250 +349,26 @@
             </button>
           </div>
         </div>
+        <div class="testimonial-status" data-testimonial-state hidden>
+          <p data-testimonial-message role="status" aria-live="polite"></p>
+          <button class="button button-outline" type="button" data-testimonial-retry hidden>
+            Try again
+          </button>
+        </div>
+        <noscript>
+          <p class="testimonial-status">Enable JavaScript to see recent reviews from SoundSight.</p>
+        </noscript>
         <ul
           class="testimonials-list"
           id="testimonials-list"
-          data-review-limit="10"
           tabindex="0"
-          aria-label="Reviews from our users"
+          aria-label="Latest reviews from our users"
           aria-describedby="testimonial-pagination"
-        >
-          <li class="testimonial-card">
-            <blockquote class="testimonial-quote">
-              <p class="testimonial-preview">
-                The app is user-friendly, and all functions are working properly.
-              </p>
-            </blockquote>
-            <div class="testimonial-person">
-              <span class="testimonial-avatar" aria-hidden="true">JL</span>
-              <div class="testimonial-identity">
-                <strong class="testimonial-name">John Ricky M. Lapitan</strong
-                ><span class="testimonial-role">Admin Asst III ICTMO</span>
-              </div>
-            </div>
-          </li>
-          <li class="testimonial-card">
-            <blockquote class="testimonial-quote">
-              <p class="testimonial-preview">
-                Yung application nila is very user-friendly and madaling
-                gamitin. Plus, yung main feature nila na AR piano guide is very
-                helpful, especially for pianists,<span
-                  class="testimonial-ellipsis" hidden
-                  aria-hidden="true"
-                  >&#8230;</span
-                >
-                <span class="testimonial-continuation" id="testimonial-continuation-1"> dahil nagbibigay ito ng visual guidance habang nagpe-play ng piano. It also makes learning and practicing piano more interactive and engaging. Overall, maganda yung concept ng application nila, and I think it can be a useful tool for both beginners and experienced pianists.</span>
-              </p>
-              <button class="testimonial-toggle" type="button" hidden
-                aria-expanded="true" aria-controls="testimonial-continuation-1">
-                <span class="review-read-more">See more</span
-                  ><span class="review-read-less">See less</span
-                  ><span class="sr-only"> from Elmar V Marques Jr.</span>
-              </button>
-            </blockquote>
-            <div class="testimonial-person">
-              <span class="testimonial-avatar" aria-hidden="true">EM</span>
-              <div class="testimonial-identity">
-                <strong class="testimonial-name">Elmar V Marques Jr.</strong
-                ><span class="testimonial-role">UdD SITE, Faculty</span>
-              </div>
-            </div>
-          </li>
-          <li class="testimonial-card">
-            <blockquote class="testimonial-quote">
-              <p class="testimonial-preview">
-                I&#x27;ve never seen an app or used an app that can support the use of
-                live camera to act as a guide when<span
-                  class="testimonial-ellipsis" hidden
-                  aria-hidden="true"
-                  >&#8230;</span
-                >
-                <span class="testimonial-continuation" id="testimonial-continuation-2"> learning, which I found very useful and effective for me as a beginner.</span>
-              </p>
-              <button class="testimonial-toggle" type="button" hidden
-                aria-expanded="true" aria-controls="testimonial-continuation-2">
-                <span class="review-read-more">See more</span
-                  ><span class="review-read-less">See less</span
-                  ><span class="sr-only"> from Ryan Fernandez</span>
-              </button>
-            </blockquote>
-            <div class="testimonial-person">
-              <span class="testimonial-avatar" aria-hidden="true">RF</span>
-              <div class="testimonial-identity">
-                <strong class="testimonial-name">Ryan Fernandez</strong
-                ><span class="testimonial-role">Tester</span>
-              </div>
-            </div>
-          </li>
-          <li class="testimonial-card">
-            <blockquote class="testimonial-quote">
-              <p class="testimonial-preview">
-                I tried using SoundSight, and honestly, it was pretty fun and
-                easy to use. I don&#x27;t really know much<span
-                  class="testimonial-ellipsis" hidden
-                  aria-hidden="true"
-                  >&#8230;</span
-                >
-                <span class="testimonial-continuation" id="testimonial-continuation-3"> about playing the piano, but the video lessons helped me understand the basics. I especially liked the Synthesia mode because the falling notes made it easier to know which keys to press. The quizzes were also fun and helped me remember what I learned. I also enjoyed trying the Sight Reading feature since it helped me get more familiar with music notes. I had a good experience using the app, and I think it&#x27;s really helpful for beginners like me who want to learn piano.</span>
-              </p>
-              <button class="testimonial-toggle" type="button" hidden
-                aria-expanded="true" aria-controls="testimonial-continuation-3">
-                <span class="review-read-more">See more</span
-                  ><span class="review-read-less">See less</span
-                  ><span class="sr-only"> from Rusty Lopez</span>
-              </button>
-            </blockquote>
-            <div class="testimonial-person">
-              <span class="testimonial-avatar" aria-hidden="true">RL</span>
-              <div class="testimonial-identity">
-                <strong class="testimonial-name">Rusty Lopez</strong
-                ><span class="testimonial-role">Tester</span>
-              </div>
-            </div>
-          </li>
-          <li class="testimonial-card">
-            <blockquote class="testimonial-quote">
-              <p class="testimonial-preview">
-                I like how the application helps me understand the piano notes
-                because the instructions are easy to<span
-                  class="testimonial-ellipsis" hidden
-                  aria-hidden="true"
-                  >&#8230;</span
-                >
-                <span class="testimonial-continuation" id="testimonial-continuation-4"> follow.</span>
-              </p>
-              <button class="testimonial-toggle" type="button" hidden
-                aria-expanded="true" aria-controls="testimonial-continuation-4">
-                <span class="review-read-more">See more</span
-                  ><span class="review-read-less">See less</span
-                  ><span class="sr-only"> from Rejoice Salenga</span>
-              </button>
-            </blockquote>
-            <div class="testimonial-person">
-              <span class="testimonial-avatar" aria-hidden="true">RS</span>
-              <div class="testimonial-identity">
-                <strong class="testimonial-name">Rejoice Salenga</strong
-                ><span class="testimonial-role">Tester</span>
-              </div>
-            </div>
-          </li>
-          <li class="testimonial-card">
-            <blockquote class="testimonial-quote">
-              <p class="testimonial-preview">
-                I was amazed by the app, especially when you want to convert
-                music sheets, whether in PDF, capture,<span
-                  class="testimonial-ellipsis" hidden
-                  aria-hidden="true"
-                  >&#8230;</span
-                >
-                <span class="testimonial-continuation" id="testimonial-continuation-5"> MP3, or video—the app can convert them. I enjoy the quizzes and different modes of practice, which are the AR, Synthesia, and sight-reading, but I like the most is the Sight Reading because it challenges me.</span>
-              </p>
-              <button class="testimonial-toggle" type="button" hidden
-                aria-expanded="true" aria-controls="testimonial-continuation-5">
-                <span class="review-read-more">See more</span
-                  ><span class="review-read-less">See less</span
-                  ><span class="sr-only"> from Zhereen Joie Rufo</span>
-              </button>
-            </blockquote>
-            <div class="testimonial-person">
-              <span class="testimonial-avatar" aria-hidden="true">ZR</span>
-              <div class="testimonial-identity">
-                <strong class="testimonial-name">Zhereen Joie Rufo</strong
-                ><span class="testimonial-role">Tester</span>
-              </div>
-            </div>
-          </li>
-          <li class="testimonial-card">
-            <blockquote class="testimonial-quote">
-              <p class="testimonial-preview">
-                Great app: easy to use, and good for learning piano pieces.
-              </p>
-            </blockquote>
-            <div class="testimonial-person">
-              <span class="testimonial-avatar" aria-hidden="true">KN</span>
-              <div class="testimonial-identity">
-                <strong class="testimonial-name">Kim Dominic Narcilla</strong
-                ><span class="testimonial-role">Tester</span>
-              </div>
-            </div>
-          </li>
-          <li class="testimonial-card">
-            <blockquote class="testimonial-quote">
-              <p class="testimonial-preview">
-                The application is helpful for beginners who want to learn
-                piano.
-              </p>
-            </blockquote>
-            <div class="testimonial-person">
-              <span class="testimonial-avatar" aria-hidden="true">MA</span>
-              <div class="testimonial-identity">
-                <strong class="testimonial-name"
-                  >Marie Flordelyz Agbanlog</strong
-                ><span class="testimonial-role">Tester</span>
-              </div>
-            </div>
-          </li>
-          <li class="testimonial-card">
-            <blockquote class="testimonial-quote">
-              <p class="testimonial-preview">
-                Suitable for anyone who longs to learn how to play.
-              </p>
-            </blockquote>
-            <div class="testimonial-person">
-              <span class="testimonial-avatar" aria-hidden="true">PF</span>
-              <div class="testimonial-identity">
-                <strong class="testimonial-name">Pauline Flores</strong
-                ><span class="testimonial-role">Tester</span>
-              </div>
-            </div>
-          </li>
-          <li class="testimonial-card">
-            <blockquote class="testimonial-quote" lang="fil">
-              <p class="testimonial-preview">
-                For me, interesting siya and makakatulong siya sa mga
-                nagsisimula palang mag-aral and nababagay din<span
-                  class="testimonial-ellipsis" hidden
-                  aria-hidden="true"
-                  >&#8230;</span
-                >
-                <span class="testimonial-continuation" id="testimonial-continuation-6"> siya sa pangangailangan ng tao. Tas maraming pwedeng gawin and options to learn. Tas astig yung AR.</span>
-              </p>
-              <button class="testimonial-toggle" type="button" hidden
-                aria-expanded="true" aria-controls="testimonial-continuation-6">
-                <span class="review-read-more">See more</span
-                  ><span class="review-read-less">See less</span
-                  ><span class="sr-only"> from Jessa Bagusto</span>
-              </button>
-            </blockquote>
-            <div class="testimonial-person">
-              <span class="testimonial-avatar" aria-hidden="true">JB</span>
-              <div class="testimonial-identity">
-                <strong class="testimonial-name">Jessa Bagusto</strong
-                ><span class="testimonial-role">Tester</span>
-              </div>
-            </div>
-          </li>
-          <li class="testimonial-card" hidden>
-            <blockquote class="testimonial-quote" lang="fil">
-              <p class="testimonial-preview">
-                Unique yung mga features niya, lalo na yung AR, pero pa-improve
-                pa yung directions for AR.
-              </p>
-            </blockquote>
-            <div class="testimonial-person">
-              <span class="testimonial-avatar" aria-hidden="true">JS</span>
-              <div class="testimonial-identity">
-                <strong class="testimonial-name">Joward S.</strong
-                ><span class="testimonial-role">Tester</span>
-              </div>
-            </div>
-          </li>
-        </ul>
+          aria-busy="true"
+          hidden
+        ></ul>
         <div class="testimonial-footer" data-testimonial-footer hidden>
           <p class="testimonial-pagination" id="testimonial-pagination" role="status" aria-atomic="true"></p>
-          <button class="button button-outline" type="button" data-show-more-reviews hidden>
-            Show more reviews
-          </button>
         </div>
       </section>
 

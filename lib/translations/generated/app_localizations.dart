@@ -67,6 +67,36 @@ abstract class AppLocalizations {
 
   final String localeName;
 
+  String get feedbackTitle;
+  String get feedbackYourReview;
+  String get feedbackEntryDescription;
+  String get feedbackManageDescription;
+  String get feedbackIntroduction;
+  String get feedbackRatingLabel;
+  String feedbackRatingOption(int count);
+  String get feedbackCommentLabel;
+  String get feedbackCommentHint;
+  String get feedbackAnonymous;
+  String get feedbackAnonymousDescription;
+  String get feedbackPublicNotice;
+  String get feedbackRegistrationNotice;
+  String get feedbackPublish;
+  String get feedbackUpdate;
+  String get feedbackPublishing;
+  String get feedbackPublished;
+  String get feedbackSelectRating;
+  String get feedbackLoadFailed;
+  String get feedbackSaveFailed;
+  String get feedbackDeleteTitle;
+  String get feedbackDeleteDescription;
+  String get feedbackDeleted;
+  String get feedbackDeleteFailed;
+  String get feedbackRetry;
+  String get feedbackInvitationTitle;
+  String get feedbackInvitationDescription;
+  String get feedbackNotNow;
+  String get feedbackNeverAsk;
+
   static AppLocalizations of(BuildContext context) {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
@@ -278,11 +308,35 @@ abstract class AppLocalizations {
   /// **'Sort by'**
   String get publishedSortLabel;
 
-  /// No description provided for @publishedSortMostLiked.
+  /// No description provided for @publishedCompositionsLabel.
   ///
   /// In en, this message translates to:
-  /// **'Most liked'**
-  String get publishedSortMostLiked;
+  /// **'Compositions'**
+  String get publishedCompositionsLabel;
+
+  /// No description provided for @publishedCompositionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 composition} other{{count} compositions}}'**
+  String publishedCompositionCount(int count);
+
+  /// No description provided for @publishedSortMostPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Most played'**
+  String get publishedSortMostPlayed;
+
+  /// No description provided for @publishedPlayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play} other{{count} plays}}'**
+  String publishedPlayCount(int count);
+
+  /// No description provided for @publishedUniquePlaysTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Each listener is counted once per composition.'**
+  String get publishedUniquePlaysTooltip;
 
   /// No description provided for @publishedSortNewest.
   ///

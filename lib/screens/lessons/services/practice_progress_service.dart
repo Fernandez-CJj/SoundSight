@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:soundsight/achievements/models/achievement_badge.dart';
 import 'package:soundsight/achievements/repositories/achievement_repository.dart';
+import 'package:soundsight/screens/feedback/services/app_feedback_service.dart';
 
 /// Stores the highest unlocked lesson stage on the signed-in user's profile.
 class PracticeProgressService {
@@ -35,7 +38,9 @@ class PracticeProgressService {
     final badgeReference = badge == null
         ? null
         : profile.collection('achievements').doc(badge.id);
-    return _firestore.runTransaction<int>((transaction) async {
+    var advanced = false;
+    final result = await _firestore.runTransaction<int>((transaction) async {
+      advanced = false;
       final snapshot = await transaction.get(profile);
       if (!snapshot.exists) throw StateError('User profile not found.');
       final currentLevel = _levelFrom(snapshot.data());
@@ -43,6 +48,7 @@ class PracticeProgressService {
       if (stageNumber != currentLevel) {
         throw StateError('Complete the current stage first.');
       }
+      advanced = true;
       final badgeSnapshot = badgeReference == null
           ? null
           : await transaction.get(badgeReference);
@@ -63,6 +69,10 @@ class PracticeProgressService {
       }
       return nextLevel;
     });
+    if (advanced) {
+      unawaited(AppFeedbackService(firestore: _firestore, auth: _auth).recordActivity(lesson: true));
+    }
+    return result;
   }
 
   String? _promotionAfterPass(int stageNumber, dynamic skillLevel) {
