@@ -211,19 +211,23 @@ class AppFeedbackService {
   }
 
   Future<bool> claimInvitation() async {
-    final state = stateReference;
-    final review = reviewReference;
-    final profile = database.collection('users').doc(userId);
+    final uid = userId;
+    final profile = database.collection('users').doc(uid);
+    final state = profile.collection('feedbackState').doc('main');
+    final review = database.collection('appFeedback').doc(uid);
     final assessment = profile.collection('assessment').doc('current');
+    final hasPerformance = await _hasSavedPerformance(uid);
     return database.runTransaction<bool>((transaction) async {
       final current = await transaction.get<Map<String, dynamic>>(state);
       final submitted = await transaction.get<Map<String, dynamic>>(review);
       final currentAssessment = await transaction.get<Map<String, dynamic>>(assessment);
       final currentProfile = await transaction.get<Map<String, dynamic>>(profile);
-      final data = FeedbackPromptState(current.data() ?? <String, dynamic>{});
-      if (submitted.exists || !data.canPrompt(DateTime.now()) ||
-          !_hasCompletedAssessment(currentAssessment.data(), currentProfile.data())) return false;
+      final data = _eligibility(current.data(), currentProfile.data(), currentAssessment.data(), hasPerformance);
+      if (submitted.exists || !data.canPrompt(DateTime.now())) return false;
       transaction.set<Map<String, dynamic>>(state, <String, dynamic>{
+        'hasCompletedAssessment': true,
+        'hasCompletedLesson': true,
+        'hasFinishedPerformance': true,
         'promptCount': data.promptCount + 1,
         'lastPromptAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));

@@ -11,7 +11,7 @@ import 'package:soundsight/theme/app_theme_colors.dart';
 
 enum _InvitationAction { review, later, never }
 
-/// Lives on Home; its timer only checks local state and route availability.
+/// Refreshes completed activities when Home becomes visible, then checks locally.
 class FeedbackHomeInvitation extends StatefulWidget {
   const FeedbackHomeInvitation({super.key, required this.colors, required this.canPresent});
   final AppThemeColors colors;
@@ -32,6 +32,10 @@ class _FeedbackHomeInvitationState extends State<FeedbackHomeInvitation> with Wi
   bool hasReview = false;
   bool checking = false;
   bool claimed = false;
+  bool refreshing = false;
+  bool needsRefresh = true;
+  bool routeWasCurrent = false;
+  DateTime nextRefresh = DateTime.fromMillisecondsSinceEpoch(0);
   DateTime nextCheck = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
@@ -49,22 +53,52 @@ class _FeedbackHomeInvitationState extends State<FeedbackHomeInvitation> with Wi
       reviewLoaded = true;
       hasReview = value != null;
     }, onError: (Object _) { reviewLoaded = false; });
-    unawaited(seedProgress());
     timer = Timer.periodic(const Duration(seconds: 3), (_) => unawaited(checkInvitation()));
   }
 
-  Future<void> seedProgress() async {
-    try {
-      await service.seedExistingProgress();
-      await service.syncReviewProfile();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isCurrent = ModalRoute.of(context)?.isCurrent == true;
+    if (isCurrent && !routeWasCurrent) {
+      needsRefresh = true;
+      nextRefresh = DateTime.fromMillisecondsSinceEpoch(0);
     }
-    catch (error) { debugPrint('Could not load feedback eligibility: $error'); }
+    routeWasCurrent = isCurrent;
+  }
+
+  Future<void> refreshProgress() async {
+    if (refreshing || !mounted) return;
+    refreshing = true;
+    needsRefresh = false;
+    try {
+      final review = await service.loadReview();
+      final progress = await service.loadEligibility();
+      if (!mounted) return;
+      hasReview = review != null;
+      reviewLoaded = true;
+      state = progress;
+      if (hasReview) {
+        try { await service.syncReviewProfile(); }
+        catch (error) { debugPrint('Could not sync feedback profile: $error'); }
+      }
+    } catch (error) {
+      state = null;
+      needsRefresh = true;
+      nextRefresh = DateTime.now().add(const Duration(seconds: 30));
+      debugPrint('Could not load feedback eligibility: $error');
+    } finally {
+      refreshing = false;
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState value) {
     foreground = value == AppLifecycleState.resumed;
-    if (foreground) unawaited(seedProgress());
+    if (foreground) {
+      needsRefresh = true;
+      nextRefresh = DateTime.fromMillisecondsSinceEpoch(0);
+    }
   }
 
   bool get safeToPresent => mounted && foreground && reviewLoaded && !hasReview &&
@@ -72,7 +106,10 @@ class _FeedbackHomeInvitationState extends State<FeedbackHomeInvitation> with Wi
       MediaQuery.viewInsetsOf(context).bottom == 0;
 
   Future<void> checkInvitation() async {
-    if (checking || !safeToPresent || state == null ||
+    if (checking || refreshing || !mounted || !foreground ||
+        ModalRoute.of(context)?.isCurrent != true) return;
+    if (needsRefresh && !DateTime.now().isBefore(nextRefresh)) await refreshProgress();
+    if (!safeToPresent || state == null ||
         state!.hasSubmittedReview || state!.neverAskAgain) return;
     if (!claimed && (!state!.canPrompt(DateTime.now()) || DateTime.now().isBefore(nextCheck))) return;
     checking = true;

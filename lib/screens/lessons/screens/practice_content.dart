@@ -742,6 +742,12 @@ class _LessonQuizScreenState extends State<LessonQuizScreen> {
   late final List<_Question> questions = _parseQuestions(widget.text);
 
   @override
+  void initState() {
+    super.initState();
+    _shuffleQuestions();
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Empty quiz files show a helpful message instead of a blank quiz card.
     if (questions.isEmpty) {
@@ -992,7 +998,7 @@ class _LessonQuizScreenState extends State<LessonQuizScreen> {
     if (!mounted) return;
     if (retry == true) {
       setState(() {
-        _shuffleQuestionsForRetry();
+        _shuffleQuestions();
         _questionIndex = 0;
         _answers.clear();
       });
@@ -1001,7 +1007,7 @@ class _LessonQuizScreenState extends State<LessonQuizScreen> {
     }
   }
 
-  void _shuffleQuestionsForRetry() {
+  void _shuffleQuestions() {
     if (questions.length < 2) return;
     final previousOrder = List<_Question>.of(questions);
     questions.shuffle();

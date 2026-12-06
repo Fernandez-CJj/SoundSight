@@ -171,14 +171,15 @@
       } catch { /* Keep the initials when the saved photo URL cannot be used. */ }
     }
     const identity = element("div", "testimonial-identity");
-    identity.append(element("strong", "testimonial-name", name));
+    identity.append(element("strong", "testimonial-name", name),
+      element("span", "testimonial-role", "SoundSight user"));
     person.append(avatar, identity);
     card.prepend(person);
 
     const metadata = element("div", "testimonial-meta");
     // Name/photo are kept current by the app; skill level is the original snapshot.
     if (Object.hasOwn(skillLabels, data.skillLevel)) {
-      metadata.append(element("span", "testimonial-role", `${skillLabels[data.skillLevel]} at time of review`));
+      metadata.append(element("span", "testimonial-role", skillLabels[data.skillLevel]));
     }
     const dateElement = element("time", "testimonial-date", `Reviewed ${dateFormat.format(date)}`);
     dateElement.dateTime = date.toISOString();

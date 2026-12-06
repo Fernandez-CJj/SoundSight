@@ -86,6 +86,7 @@ class HelpContactSection extends StatelessWidget {
                 title: l10n.helpCenterFacebook,
                 subtitle: 'SoundSight',
                 icon: Icons.facebook_rounded,
+                iconColor: const Color(0xFF1877F2),
                 colors: colors,
                 onTap: () => _openContact(context, Uri.parse(_facebookUrl), _facebookUrl),
               ),
@@ -94,6 +95,7 @@ class HelpContactSection extends StatelessWidget {
                 title: l10n.helpCenterGmail,
                 subtitle: _supportEmail,
                 icon: Icons.mail_outline_rounded,
+                iconColor: const Color(0xFFEA4335),
                 colors: colors,
                 onTap: () => _openContact(context, Uri(
                   scheme: 'mailto',
@@ -114,6 +116,7 @@ class _ContactCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.icon,
+    required this.iconColor,
     required this.colors,
     required this.onTap,
   });
@@ -121,6 +124,7 @@ class _ContactCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
+  final Color iconColor;
   final AppThemeColors colors;
   final VoidCallback onTap;
 
@@ -139,10 +143,10 @@ class _ContactCard extends StatelessWidget {
         leading: Container(
           padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
-            color: colors.backgroundColor,
+            color: iconColor.withValues(alpha: colors.isDarkMode ? 0.18 : 0.08),
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
-          child: Icon(icon, size: AppIconSizes.md, color: colors.primaryColor),
+          child: Icon(icon, size: AppIconSizes.md, color: iconColor),
         ),
         title: Text(
           title,
