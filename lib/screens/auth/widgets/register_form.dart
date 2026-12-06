@@ -1,4 +1,5 @@
 import 'package:email_validator/email_validator.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:soundsight/screens/auth/widgets/app_text_form_field.dart';
@@ -14,11 +15,9 @@ class RegisterForm extends StatelessWidget {
     required this.emailController,
     required this.passwordController,
     required this.confirmPasswordController,
-    required this.hasAcceptedTerms,
-    required this.hasAcknowledgedPrivacy,
+    required this.hasAcceptedPolicies,
     required this.isObscure,
-    required this.onTermsChanged,
-    required this.onPrivacyChanged,
+    required this.onPoliciesChanged,
     required this.onTermsPressed,
     required this.onPrivacyPolicyPressed,
     required this.onTogglePasswordVisibility,
@@ -31,11 +30,9 @@ class RegisterForm extends StatelessWidget {
   final TextEditingController emailController;
   final TextEditingController passwordController;
   final TextEditingController confirmPasswordController;
-  final bool hasAcceptedTerms;
-  final bool hasAcknowledgedPrivacy;
+  final bool hasAcceptedPolicies;
   final bool isObscure;
-  final ValueChanged<bool?> onTermsChanged;
-  final ValueChanged<bool?> onPrivacyChanged;
+  final ValueChanged<bool?> onPoliciesChanged;
   final VoidCallback onTermsPressed;
   final VoidCallback onPrivacyPolicyPressed;
   final VoidCallback onTogglePasswordVisibility;
@@ -216,87 +213,11 @@ class RegisterForm extends StatelessWidget {
             ),
           ),
           const Gap(AppSpacing.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Checkbox(
-                value: hasAcceptedTerms,
-                activeColor: AppColors.lightPrimary,
-                checkColor: AppColors.lightSurface,
-                onChanged: onTermsChanged,
-              ),
-              Expanded(
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    const Text(
-                      'I agree to the ',
-                      style: TextStyle(
-                        fontSize: AppTextSizes.body,
-                        color: AppColors.lightSecondaryText,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: onTermsPressed,
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.lightPrimary,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs,
-                        ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        textStyle: const TextStyle(
-                          fontSize: AppTextSizes.body,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      child: const Text('Terms and Conditions'),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Checkbox(
-                value: hasAcknowledgedPrivacy,
-                activeColor: AppColors.lightPrimary,
-                checkColor: AppColors.lightSurface,
-                onChanged: onPrivacyChanged,
-              ),
-              Expanded(
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    const Text(
-                      'I acknowledge the ',
-                      style: TextStyle(
-                        fontSize: AppTextSizes.body,
-                        color: AppColors.lightSecondaryText,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: onPrivacyPolicyPressed,
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.lightPrimary,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs,
-                        ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        textStyle: const TextStyle(
-                          fontSize: AppTextSizes.body,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      child: const Text('Privacy Policy'),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          _PolicyAgreement(
+            value: hasAcceptedPolicies,
+            onChanged: onPoliciesChanged,
+            onTermsPressed: onTermsPressed,
+            onPrivacyPolicyPressed: onPrivacyPolicyPressed,
           ),
           const Gap(AppSpacing.md),
           SizedBox(
@@ -368,6 +289,79 @@ class RegisterForm extends StatelessWidget {
           const Gap(AppSpacing.md),
         ],
       ),
+    );
+  }
+}
+
+class _PolicyAgreement extends StatefulWidget {
+  const _PolicyAgreement({
+    required this.value,
+    required this.onChanged,
+    required this.onTermsPressed,
+    required this.onPrivacyPolicyPressed,
+  });
+
+  final bool value;
+  final ValueChanged<bool?> onChanged;
+  final VoidCallback onTermsPressed;
+  final VoidCallback onPrivacyPolicyPressed;
+
+  @override
+  State<_PolicyAgreement> createState() => _PolicyAgreementState();
+}
+
+class _PolicyAgreementState extends State<_PolicyAgreement> {
+  late final termsRecognizer = TapGestureRecognizer()..onTap = () => widget.onTermsPressed();
+  late final privacyRecognizer = TapGestureRecognizer()..onTap = () => widget.onPrivacyPolicyPressed();
+
+  @override
+  void dispose() {
+    termsRecognizer.dispose();
+    privacyRecognizer.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const linkStyle = TextStyle(
+      color: AppColors.lightPrimary,
+      fontWeight: FontWeight.w600,
+      decoration: TextDecoration.underline,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          label: 'Agree to the Terms and Conditions and Privacy Policy. Required.',
+          child: Checkbox(
+            value: widget.value,
+            onChanged: widget.onChanged,
+            activeColor: AppColors.lightPrimary,
+            checkColor: AppColors.lightSurface,
+            side: const BorderSide(color: AppColors.lightInputBorder),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm + AppSpacing.xs),
+            child: Text.rich(
+              TextSpan(children: [
+                const TextSpan(text: 'I understand and agree to the '),
+                TextSpan(text: 'Terms and Conditions', style: linkStyle, recognizer: termsRecognizer),
+                const TextSpan(text: ' and '),
+                TextSpan(text: 'Privacy Policy', style: linkStyle, recognizer: privacyRecognizer),
+                const TextSpan(text: ' *', semanticsLabel: ' required', style: TextStyle(color: AppColors.lightPrimary)),
+              ]),
+              style: const TextStyle(
+                color: AppColors.lightSecondaryText,
+                fontSize: AppTextSizes.body,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

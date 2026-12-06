@@ -43,7 +43,7 @@ void showAgreementRequiredDialog(BuildContext context) {
           ],
         ),
         content: const Text(
-          'Please agree to the Terms and Conditions and acknowledge the Privacy Policy before creating your account.',
+          'Please check the agreement box for the Terms and Conditions and Privacy Policy before creating your account.',
           style: TextStyle(
             color: AppColors.lightSecondaryText,
             fontSize: AppTextSizes.body,

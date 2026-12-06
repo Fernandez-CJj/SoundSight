@@ -114,8 +114,8 @@
       const quote = element("blockquote", "testimonial-quote");
       const paragraph = element("p", "testimonial-preview");
       const characters = Array.from(comment);
-      if (characters.length > 220) {
-        let cut = 220;
+      if (characters.length > 180) {
+        let cut = 180;
         const lastSpace = characters.slice(0, cut).lastIndexOf(" ");
         if (lastSpace >= 120) cut = lastSpace;
         paragraph.append(document.createTextNode(characters.slice(0, cut).join("")));
@@ -151,9 +151,10 @@
     const person = element("div", "testimonial-person");
     const avatar = element("span", "testimonial-avatar");
     avatar.setAttribute("aria-hidden", "true");
-    const initials = element("span", "", name.split(/\s+/).slice(0, 2)
-      .map((part) => Array.from(part)[0]).join("").toLocaleUpperCase());
-    avatar.append(initials);
+    const fallback = element("img", "testimonial-avatar-default");
+    fallback.src = "assets/default-profile.svg";
+    fallback.alt = "";
+    avatar.append(fallback);
     if (typeof data.profileImageUrl === "string" && data.profileImageUrl) {
       try {
         const url = new URL(data.profileImageUrl);
@@ -163,12 +164,12 @@
           image.loading = "lazy";
           image.decoding = "async";
           image.referrerPolicy = "no-referrer";
-          image.addEventListener("load", () => { initials.hidden = true; });
-          image.addEventListener("error", () => { initials.hidden = false; image.remove(); });
+          image.addEventListener("load", () => { fallback.hidden = true; });
+          image.addEventListener("error", () => { fallback.hidden = false; image.remove(); });
           image.src = url.href;
           avatar.append(image);
         }
-      } catch { /* Keep the initials when the saved photo URL cannot be used. */ }
+      } catch { /* Keep the default profile icon when the saved photo URL cannot be used. */ }
     }
     const identity = element("div", "testimonial-identity");
     identity.append(element("strong", "testimonial-name", name),

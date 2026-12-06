@@ -16,8 +16,7 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final formKey = GlobalKey<FormState>();
-  bool hasAcceptedTerms = false;
-  bool hasAcknowledgedPrivacy = false;
+  bool hasAcceptedPolicies = false;
   bool isObscure = true;
   final usernameCtrl = TextEditingController();
   final emailCtrl = TextEditingController();
@@ -42,17 +41,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
               emailController: emailCtrl,
               passwordController: passwordCtrl,
               confirmPasswordController: confirmPassCtrl,
-              hasAcceptedTerms: hasAcceptedTerms,
-              hasAcknowledgedPrivacy: hasAcknowledgedPrivacy,
+              hasAcceptedPolicies: hasAcceptedPolicies,
               isObscure: isObscure,
-              onTermsChanged: (value) {
+              onPoliciesChanged: (value) {
                 setState(() {
-                  hasAcceptedTerms = value ?? false;
-                });
-              },
-              onPrivacyChanged: (value) {
-                setState(() {
-                  hasAcknowledgedPrivacy = value ?? false;
+                  hasAcceptedPolicies = value ?? false;
                 });
               },
               onTermsPressed: () {
@@ -81,7 +74,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   bool isAgree() {
-    if (!hasAcceptedTerms || !hasAcknowledgedPrivacy) {
+    if (!hasAcceptedPolicies) {
       showAgreementRequiredDialog(context);
       return false;
     }
