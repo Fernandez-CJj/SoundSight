@@ -23,9 +23,31 @@ class AppFeedbackService {
       const ['beginner', 'intermediate', 'advanced'].contains(profile?['skillLevel']);
 
   Future<FeedbackPromptState> loadEligibility() async {
-    await seedExistingProgress();
-    final snapshot = await stateReference.get(const GetOptions(source: Source.server));
-    return FeedbackPromptState(snapshot.data() ?? <String, dynamic>{});
+    final uid = userId;
+    final profile = database.collection('users').doc(uid);
+    final saved = await profile.collection('feedbackState').doc('main').get(const GetOptions(source: Source.server));
+    final currentProfile = await profile.get(const GetOptions(source: Source.server));
+    final assessment = await profile.collection('assessment').doc('current').get(const GetOptions(source: Source.server));
+    final hasPerformance = await _hasSavedPerformance(uid);
+    return _eligibility(saved.data(), currentProfile.data(), assessment.data(), hasPerformance);
+  }
+
+  FeedbackPromptState _eligibility(
+    Map<String, dynamic>? saved,
+    Map<String, dynamic>? profile,
+    Map<String, dynamic>? assessment,
+    bool hasPerformance,
+  ) => FeedbackPromptState(<String, dynamic>{
+    ...?saved,
+    'hasCompletedAssessment': _hasCompletedAssessment(assessment, profile),
+    'hasCompletedLesson': saved?['hasCompletedLesson'] == true || ((profile?['practiceLevel'] as num?) ?? 1) > 1,
+    'hasFinishedPerformance': saved?['hasFinishedPerformance'] == true || hasPerformance,
+  });
+
+  Future<bool> _hasSavedPerformance(String uid) async {
+    final results = await database.collection('users').doc(uid).collection('practice_results')
+        .where('storageStatus', isEqualTo: 'complete').limit(1).get(const GetOptions(source: Source.server));
+    return results.docs.isNotEmpty;
   }
 
   Stream<AppFeedback?> watchReview() => reviewReference.snapshots().map(
@@ -111,6 +133,7 @@ class AppFeedbackService {
     final uid = userId;
     final review = database.collection('appFeedback').doc(uid);
     final state = database.collection('users').doc(uid).collection('feedbackState').doc('main');
+    final hasPerformance = await _hasSavedPerformance(uid);
     await database.runTransaction<void>((transaction) async {
       final previous = await transaction.get<Map<String, dynamic>>(review);
       final profile = await transaction.get<Map<String, dynamic>>(database.collection('users').doc(uid));
@@ -118,8 +141,7 @@ class AppFeedbackService {
       final progress = await transaction.get<Map<String, dynamic>>(state);
       if (!profile.exists) throw StateError('User profile missing.');
       final data = profile.data()!;
-      if (!_hasCompletedAssessment(assessment.data(), data) ||
-          !FeedbackPromptState(progress.data() ?? <String, dynamic>{}).canSubmit) {
+      if (!_eligibility(progress.data(), data, assessment.data(), hasPerformance).canSubmit) {
         throw StateError('Complete the assessment, one lesson level, and one performance before reviewing.');
       }
       final createdAt = previous.data()?['createdAt'] ?? FieldValue.serverTimestamp();
@@ -133,7 +155,13 @@ class AppFeedbackService {
         'createdAt': createdAt,
       }, data);
       transaction.set<Map<String, dynamic>>(review, reviewData);
-      transaction.set<Map<String, dynamic>>(state, <String, dynamic>{'hasSubmittedReview': true}, SetOptions(merge: true));
+      // Restore eligibility if feedback metadata was removed from Firestore.
+      transaction.set<Map<String, dynamic>>(state, <String, dynamic>{
+        'hasCompletedAssessment': true,
+        'hasCompletedLesson': true,
+        'hasFinishedPerformance': true,
+        'hasSubmittedReview': true,
+      }, SetOptions(merge: true));
     });
   }
 

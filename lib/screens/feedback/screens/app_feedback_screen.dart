@@ -55,7 +55,9 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
         commentController.text = review?.comment ?? '';
         loading = false;
       });
-    } catch (_) {
+    } catch (error, stackTrace) {
+      debugPrint('Could not load review or feedback eligibility: $error');
+      debugPrintStack(stackTrace: stackTrace);
       if (mounted) setState(() { loading = false; loadFailed = true; });
     }
   }

@@ -11,19 +11,13 @@
   setText("[data-android]", config.minimumAndroid);
   setText("[data-file-size]", `${Math.round(config.fileSizeBytes / 1000000)} MB`);
 
-  // Only display contact details supplied by the project owner.
-  try {
-    const supportUrl = new URL(config.supportUrl);
-    if (supportUrl.protocol === "https:") {
-      document.querySelectorAll("[data-support-link]").forEach((link) => { link.href = supportUrl.href; });
-    }
-  } catch { /* Keep the project support link in the HTML. */ }
+  // Keep the contact address consistent with the project owner's configuration.
   const supportEmail = typeof config.supportEmail === "string" ? config.supportEmail.trim() : "";
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail)) {
-    const emailLink = document.querySelector("[data-support-email]");
-    emailLink.href = `mailto:${encodeURIComponent(supportEmail)}`;
-    emailLink.textContent = supportEmail;
-    document.querySelector("[data-support-email-card]").hidden = false;
+    document.querySelectorAll("[data-support-email]").forEach((link) => {
+      link.href = `mailto:${supportEmail}?subject=${encodeURIComponent("SoundSight Support")}`;
+      link.textContent = supportEmail;
+    });
   }
 
   // This event describes an APK request, not a finished transfer or installation.
