@@ -27,6 +27,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'How has your experience with SoundSight been? Your rating is required; a written comment is optional.';
 
   @override
+  String get feedbackRequirements =>
+      'Complete your assessment, one lesson level, and one performance before publishing a review. Your skill level will be saved with your first review.';
+
+  @override
   String get feedbackRatingLabel => 'Overall experience';
 
   @override
@@ -101,7 +105,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedbackInvitationDescription =>
-      'You have tried a lesson and a performance. Would you like to write a public review? This is optional, and you can also review SoundSight anytime from Help Center.';
+      'You have completed your assessment, a lesson level, and a performance. Would you like to write a public review? This is optional, and you can also review SoundSight anytime from Help Center.';
 
   @override
   String get feedbackNotNow => 'Not now';
@@ -6115,10 +6119,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpCenterContactIntroduction =>
-      'Have a question or need a hand with SoundSight? You will be able to reach us here.';
-
-  @override
-  String get helpCenterCustomerService => 'Customer Service';
+      'Have a question or need a hand with SoundSight? Message us on Facebook or send us an email.';
 
   @override
   String get helpCenterFacebook => 'Facebook';
@@ -6127,7 +6128,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpCenterGmail => 'Gmail';
 
   @override
-  String get helpCenterContactPending => 'Contact details coming soon';
+  String get helpCenterContactOpenFailed =>
+      'Could not open this contact option. Copy the details to reach us manually.';
+
+  @override
+  String get helpCenterContactCopied => 'Contact details copied.';
+
+  @override
+  String get helpCenterContactCopyFailed =>
+      'Could not copy the contact details. Please try again.';
 
   @override
   String get playerTourScoreTitle => 'Read your music';

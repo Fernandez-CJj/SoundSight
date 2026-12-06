@@ -16,7 +16,8 @@ class AppFeedback {
 
 class FeedbackPromptState {
   FeedbackPromptState(Map<String, dynamic> data)
-      : hasCompletedLesson = data['hasCompletedLesson'] == true,
+      : hasCompletedAssessment = data['hasCompletedAssessment'] == true,
+        hasCompletedLesson = data['hasCompletedLesson'] == true,
         hasFinishedPerformance = data['hasFinishedPerformance'] == true,
         hasSubmittedReview = data['hasSubmittedReview'] == true,
         neverAskAgain = data['neverAskAgain'] == true,
@@ -24,6 +25,7 @@ class FeedbackPromptState {
         lastPromptAt = (data['lastPromptAt'] as Timestamp?)?.toDate(),
         lastCompletedActivityAt = (data['lastCompletedActivityAt'] as Timestamp?)?.toDate();
 
+  final bool hasCompletedAssessment;
   final bool hasCompletedLesson;
   final bool hasFinishedPerformance;
   final bool hasSubmittedReview;
@@ -32,8 +34,10 @@ class FeedbackPromptState {
   final DateTime? lastPromptAt;
   final DateTime? lastCompletedActivityAt;
 
+  bool get canSubmit => hasCompletedAssessment && hasCompletedLesson && hasFinishedPerformance;
+
   bool canPrompt(DateTime now) {
-    if (!hasCompletedLesson || !hasFinishedPerformance ||
+    if (!canSubmit ||
         hasSubmittedReview || neverAskAgain || promptCount >= 2) return false;
     if (promptCount == 0) return true;
     return lastPromptAt != null && lastCompletedActivityAt != null &&

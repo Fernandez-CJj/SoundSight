@@ -128,6 +128,12 @@ abstract class AppLocalizations {
   /// **'How has your experience with SoundSight been? Your rating is required; a written comment is optional.'**
   String get feedbackIntroduction;
 
+  /// No description provided for @feedbackRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your assessment, one lesson level, and one performance before publishing a review. Your skill level will be saved with your first review.'**
+  String get feedbackRequirements;
+
   /// No description provided for @feedbackRatingLabel.
   ///
   /// In en, this message translates to:
@@ -257,7 +263,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackInvitationDescription.
   ///
   /// In en, this message translates to:
-  /// **'You have tried a lesson and a performance. Would you like to write a public review? This is optional, and you can also review SoundSight anytime from Help Center.'**
+  /// **'You have completed your assessment, a lesson level, and a performance. Would you like to write a public review? This is optional, and you can also review SoundSight anytime from Help Center.'**
   String get feedbackInvitationDescription;
 
   /// No description provided for @feedbackNotNow.
@@ -10113,14 +10119,8 @@ abstract class AppLocalizations {
   /// No description provided for @helpCenterContactIntroduction.
   ///
   /// In en, this message translates to:
-  /// **'Have a question or need a hand with SoundSight? You will be able to reach us here.'**
+  /// **'Have a question or need a hand with SoundSight? Message us on Facebook or send us an email.'**
   String get helpCenterContactIntroduction;
-
-  /// No description provided for @helpCenterCustomerService.
-  ///
-  /// In en, this message translates to:
-  /// **'Customer Service'**
-  String get helpCenterCustomerService;
 
   /// No description provided for @helpCenterFacebook.
   ///
@@ -10134,11 +10134,23 @@ abstract class AppLocalizations {
   /// **'Gmail'**
   String get helpCenterGmail;
 
-  /// No description provided for @helpCenterContactPending.
+  /// No description provided for @helpCenterContactOpenFailed.
   ///
   /// In en, this message translates to:
-  /// **'Contact details coming soon'**
-  String get helpCenterContactPending;
+  /// **'Could not open this contact option. Copy the details to reach us manually.'**
+  String get helpCenterContactOpenFailed;
+
+  /// No description provided for @helpCenterContactCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact details copied.'**
+  String get helpCenterContactCopied;
+
+  /// No description provided for @helpCenterContactCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy the contact details. Please try again.'**
+  String get helpCenterContactCopyFailed;
 
   /// No description provided for @playerTourScoreTitle.
   ///

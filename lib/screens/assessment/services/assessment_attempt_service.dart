@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:soundsight/achievements/models/achievement_badge.dart';
 import 'package:soundsight/achievements/repositories/achievement_repository.dart';
+import 'package:soundsight/screens/feedback/services/app_feedback_service.dart';
 
 import '../models/assessment_attempt.dart';
 import '../models/assessment_notation_question.dart';
@@ -462,6 +465,7 @@ class AssessmentAttemptService {
         });
       }
     });
+    unawaited(AppFeedbackService(firestore: _firestore, auth: _auth).recordActivity(assessment: true));
   }
 
   /// Repairs profiles created by older clients that saved completion first.

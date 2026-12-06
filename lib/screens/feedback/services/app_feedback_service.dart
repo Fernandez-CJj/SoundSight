@@ -16,6 +16,18 @@ class AppFeedbackService {
   DocumentReference<Map<String, dynamic>> get reviewReference => database.collection('appFeedback').doc(userId);
   DocumentReference<Map<String, dynamic>> get stateReference => database.collection('users').doc(userId).collection('feedbackState').doc('main');
 
+  bool _hasCompletedAssessment(Map<String, dynamic>? assessment, Map<String, dynamic>? profile) =>
+      assessment?['status'] == 'completed' &&
+      assessment?['completedAt'] is Timestamp &&
+      const ['beginner', 'intermediate', 'advanced'].contains(assessment?['finalSkillLevel']) &&
+      const ['beginner', 'intermediate', 'advanced'].contains(profile?['skillLevel']);
+
+  Future<FeedbackPromptState> loadEligibility() async {
+    await seedExistingProgress();
+    final snapshot = await stateReference.get(const GetOptions(source: Source.server));
+    return FeedbackPromptState(snapshot.data() ?? <String, dynamic>{});
+  }
+
   Stream<AppFeedback?> watchReview() => reviewReference.snapshots().map(
     (snapshot) => snapshot.exists ? AppFeedback.fromMap(snapshot.data()!) : null,
   );
@@ -29,17 +41,21 @@ class AppFeedbackService {
     return snapshot.exists ? AppFeedback.fromMap(snapshot.data()!) : null;
   }
 
-  Map<String, dynamic> _publicData(Map<String, dynamic> review) {
-    final profile = review['profileSnapshot'] as Map<String, dynamic>;
+  Map<String, dynamic> _reviewData(Map<String, dynamic> review, Map<String, dynamic> profile, {bool preserveUpdatedAt = false}) {
     final anonymous = review['anonymous'] == true;
+    final originalProfile = review['profileSnapshot'] as Map<String, dynamic>?;
+    final skillLevel = review['schemaVersion'] == 2 ? review['skillLevel'] : originalProfile?['skillLevel'];
     return <String, dynamic>{
-      'displayName': anonymous ? 'Anonymous' : profile['username'],
-      'profileImageUrl': anonymous ? '' : profile['profileImageUrl'],
-      'skillLevel': profile['skillLevel'],
+      'schemaVersion': 2,
+      'anonymous': anonymous,
+      'displayName': anonymous ? 'Anonymous' : profile['username'] as String? ?? '',
+      'profileImageUrl': anonymous ? '' : profile['profileImageUrl'] as String? ?? '',
+      // Keep the skill level from the original submission, including legacy reviews.
+      'skillLevel': skillLevel,
       'rating': review['rating'],
       'comment': review['comment'],
       'createdAt': review['createdAt'],
-      'updatedAt': review['updatedAt'],
+      'updatedAt': preserveUpdatedAt ? review['updatedAt'] : FieldValue.serverTimestamp(),
     };
   }
 
@@ -49,21 +65,7 @@ class AppFeedbackService {
     Map<String, dynamic> data,
     Map<String, dynamic> profile,
   ) {
-    final original = data['profileSnapshot'] as Map<String, dynamic>;
-    final updated = <String, dynamic>{
-      ...data,
-      'profileSnapshot': <String, dynamic>{
-        'username': profile['username'] as String? ?? '',
-        'profileImageUrl': profile['profileImageUrl'] as String? ?? '',
-        'skillLevel': original['skillLevel'],
-      },
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-    transaction.set<Map<String, dynamic>>(review, updated);
-    transaction.set<Map<String, dynamic>>(
-      database.collection('publicAppFeedback').doc(data['publicReviewId'] as String),
-      _publicData(updated),
-    );
+    transaction.set<Map<String, dynamic>>(review, _reviewData(data, profile, preserveUpdatedAt: true));
   }
 
   /// Keep the profile and public review identity consistent in the same commit.
@@ -93,10 +95,11 @@ class AppFeedbackService {
       final currentProfile = await transaction.get<Map<String, dynamic>>(profile);
       if (!currentProfile.exists) return;
       final saved = currentReview.data()!;
-      final original = saved['profileSnapshot'] as Map<String, dynamic>;
       final latest = currentProfile.data()!;
-      if (original['username'] == (latest['username'] ?? '') &&
-          original['profileImageUrl'] == (latest['profileImageUrl'] ?? '')) return;
+      final anonymous = saved['anonymous'] == true;
+      if (saved['schemaVersion'] == 2 &&
+          saved['displayName'] == (anonymous ? 'Anonymous' : latest['username'] ?? '') &&
+          saved['profileImageUrl'] == (anonymous ? '' : latest['profileImageUrl'] ?? '')) return;
       _writeReviewProfile(transaction, review, saved, latest);
     });
   }
@@ -108,34 +111,28 @@ class AppFeedbackService {
     final uid = userId;
     final review = database.collection('appFeedback').doc(uid);
     final state = database.collection('users').doc(uid).collection('feedbackState').doc('main');
-    final newPublicId = database.collection('publicAppFeedback').doc().id;
     await database.runTransaction<void>((transaction) async {
       final previous = await transaction.get<Map<String, dynamic>>(review);
       final profile = await transaction.get<Map<String, dynamic>>(database.collection('users').doc(uid));
+      final assessment = await transaction.get<Map<String, dynamic>>(database.collection('users').doc(uid).collection('assessment').doc('current'));
+      final progress = await transaction.get<Map<String, dynamic>>(state);
       if (!profile.exists) throw StateError('User profile missing.');
       final data = profile.data()!;
-      final originalProfile = previous.data()?['profileSnapshot'] as Map<String, dynamic>?;
-      final originalSkillLevel = originalProfile?['skillLevel'];
-      final snapshot = <String, dynamic>{
-        'username': data['username'] as String? ?? '',
-        'profileImageUrl': data['profileImageUrl'] as String? ?? '',
-        // The testimonial describes the user's experience at first submission.
-        'skillLevel': previous.exists ? originalSkillLevel : data['skillLevel'],
-      };
-      final publicId = previous.data()?['publicReviewId'] as String? ?? newPublicId;
+      if (!_hasCompletedAssessment(assessment.data(), data) ||
+          !FeedbackPromptState(progress.data() ?? <String, dynamic>{}).canSubmit) {
+        throw StateError('Complete the assessment, one lesson level, and one performance before reviewing.');
+      }
       final createdAt = previous.data()?['createdAt'] ?? FieldValue.serverTimestamp();
-      final updatedAt = FieldValue.serverTimestamp();
-      final reviewData = <String, dynamic>{
+      final reviewData = _reviewData(<String, dynamic>{
+        ...?previous.data(),
+        if (!previous.exists) 'schemaVersion': 2,
+        if (!previous.exists) 'skillLevel': data['skillLevel'],
         'rating': rating,
         'comment': comment.trim(),
         'anonymous': anonymous,
-        'profileSnapshot': snapshot,
-        'publicReviewId': publicId,
         'createdAt': createdAt,
-        'updatedAt': updatedAt,
-      };
+      }, data);
       transaction.set<Map<String, dynamic>>(review, reviewData);
-      transaction.set<Map<String, dynamic>>(database.collection('publicAppFeedback').doc(publicId), _publicData(reviewData));
       transaction.set<Map<String, dynamic>>(state, <String, dynamic>{'hasSubmittedReview': true}, SetOptions(merge: true));
     });
   }
@@ -146,18 +143,18 @@ class AppFeedbackService {
     await database.runTransaction<void>((transaction) async {
       final previous = await transaction.get<Map<String, dynamic>>(review);
       if (!previous.exists) return;
-      transaction.delete(database.collection('publicAppFeedback').doc(previous.data()!['publicReviewId'] as String));
       transaction.delete(review);
       // Removing a review must not restart automatic invitations.
       transaction.set<Map<String, dynamic>>(state, <String, dynamic>{'hasSubmittedReview': true}, SetOptions(merge: true));
     });
   }
 
-  Future<void> recordActivity({bool lesson = false, bool performance = false}) async {
+  Future<void> recordActivity({bool assessment = false, bool lesson = false, bool performance = false}) async {
     final user = auth.currentUser;
     if (user == null) return;
     try {
       await database.collection('users').doc(user.uid).collection('feedbackState').doc('main').set({
+        if (assessment) 'hasCompletedAssessment': true,
         if (lesson) 'hasCompletedLesson': true,
         if (performance) 'hasFinishedPerformance': true,
         'lastCompletedActivityAt': FieldValue.serverTimestamp(),
@@ -170,6 +167,7 @@ class AppFeedbackService {
   Future<void> seedExistingProgress() async {
     final uid = userId;
     final profile = await database.collection('users').doc(uid).get();
+    final assessment = await database.collection('users').doc(uid).collection('assessment').doc('current').get();
     final results = await database.collection('users').doc(uid).collection('practice_results')
         .where('storageStatus', isEqualTo: 'complete').limit(1).get();
     final state = database.collection('users').doc(uid).collection('feedbackState').doc('main');
@@ -177,6 +175,7 @@ class AppFeedbackService {
       final saved = await transaction.get<Map<String, dynamic>>(state);
       final data = saved.data() ?? <String, dynamic>{};
       transaction.set<Map<String, dynamic>>(state, <String, dynamic>{
+        'hasCompletedAssessment': data['hasCompletedAssessment'] == true || _hasCompletedAssessment(assessment.data(), profile.data()),
         'hasCompletedLesson': data['hasCompletedLesson'] == true || ((profile.data()?['practiceLevel'] as num?) ?? 1) > 1,
         'hasFinishedPerformance': data['hasFinishedPerformance'] == true || results.docs.isNotEmpty,
       }, SetOptions(merge: true));
@@ -186,11 +185,16 @@ class AppFeedbackService {
   Future<bool> claimInvitation() async {
     final state = stateReference;
     final review = reviewReference;
+    final profile = database.collection('users').doc(userId);
+    final assessment = profile.collection('assessment').doc('current');
     return database.runTransaction<bool>((transaction) async {
       final current = await transaction.get<Map<String, dynamic>>(state);
       final submitted = await transaction.get<Map<String, dynamic>>(review);
+      final currentAssessment = await transaction.get<Map<String, dynamic>>(assessment);
+      final currentProfile = await transaction.get<Map<String, dynamic>>(profile);
       final data = FeedbackPromptState(current.data() ?? <String, dynamic>{});
-      if (submitted.exists || !data.canPrompt(DateTime.now())) return false;
+      if (submitted.exists || !data.canPrompt(DateTime.now()) ||
+          !_hasCompletedAssessment(currentAssessment.data(), currentProfile.data())) return false;
       transaction.set<Map<String, dynamic>>(state, <String, dynamic>{
         'promptCount': data.promptCount + 1,
         'lastPromptAt': FieldValue.serverTimestamp(),

@@ -27,6 +27,10 @@ class AppLocalizationsFil extends AppLocalizations {
       'Kumusta ang iyong karanasan sa SoundSight? Kailangan ang rating; opsyonal ang komento.';
 
   @override
+  String get feedbackRequirements =>
+      'Tapusin muna ang assessment, isang antas ng aralin, at isang performance bago mag-publish ng review. Ise-save ang iyong antas ng kasanayan kasama ng unang review.';
+
+  @override
   String get feedbackRatingLabel => 'Pangkalahatang karanasan';
 
   @override
@@ -103,7 +107,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get feedbackInvitationDescription =>
-      'Nasubukan mo na ang isang aralin at performance. Nais mo bang sumulat ng pampublikong review? Opsyonal ito, at maaari ka ring magbigay ng review anumang oras sa Help Center.';
+      'Natapos mo na ang assessment, isang antas ng aralin, at isang performance. Nais mo bang sumulat ng pampublikong review? Opsyonal ito, at maaari ka ring magbigay ng review anumang oras sa Help Center.';
 
   @override
   String get feedbackNotNow => 'Hindi ngayon';
@@ -6168,10 +6172,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get helpCenterContactIntroduction =>
-      'May tanong o kailangan ng tulong sa SoundSight? Dito mo kami makokontak kapag available na ang aming mga detalye.';
-
-  @override
-  String get helpCenterCustomerService => 'Serbisyo sa Customer';
+      'May tanong o kailangan ng tulong sa SoundSight? Mag-message sa amin sa Facebook o magpadala ng email.';
 
   @override
   String get helpCenterFacebook => 'Facebook';
@@ -6180,8 +6181,16 @@ class AppLocalizationsFil extends AppLocalizations {
   String get helpCenterGmail => 'Gmail';
 
   @override
-  String get helpCenterContactPending =>
-      'Malapit nang ilagay ang mga detalye sa pakikipag-ugnayan';
+  String get helpCenterContactOpenFailed =>
+      'Hindi mabuksan ang opsyong ito. Kopyahin ang mga detalye upang makipag-ugnayan nang manu-mano.';
+
+  @override
+  String get helpCenterContactCopied =>
+      'Nakopya na ang mga detalye sa pakikipag-ugnayan.';
+
+  @override
+  String get helpCenterContactCopyFailed =>
+      'Hindi makopya ang mga detalye. Subukang muli.';
 
   @override
   String get playerTourScoreTitle => 'Basahin ang musika';

@@ -89,7 +89,7 @@
   };
 
   const makeCard = (id, data) => {
-    const date = data.createdAt?.toDate?.();
+    const date = data.updatedAt?.toDate?.();
     if (!Number.isInteger(data.rating) || data.rating < 1 || data.rating > 5 ||
         !(date instanceof Date) || !Number.isFinite(date.getTime())) return null;
     const name = typeof data.displayName === "string" && data.displayName.trim()
@@ -225,8 +225,8 @@
       ]);
       if (attempt !== loadAttempt) return;
       const app = getApps().find((item) => item.name === "landing-testimonials") || initializeApp(config, "landing-testimonials");
-      // Edits keep their original submission date and do not bump an older review into the latest ten.
-      const latest = query(collection(getFirestore(app), "publicAppFeedback"), orderBy("createdAt", "desc"), limit(10));
+      // Review submissions and edits appear first; profile syncs preserve updatedAt.
+      const latest = query(collection(getFirestore(app), "appFeedback"), orderBy("updatedAt", "desc"), limit(10));
       unsubscribe = onSnapshot(latest, { includeMetadataChanges: true }, (snapshot) => {
         if (attempt !== loadAttempt || (snapshot.metadata.fromCache && snapshot.empty)) return;
         clearTimeout(loadTimer);

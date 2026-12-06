@@ -18,86 +18,66 @@ service cloud.firestore {
       return data.get('activeJobId', null) != null;
     }
 
-    function feedbackPublicData(data) {
-      return {
-        'displayName': data.anonymous ? 'Anonymous' : data.profileSnapshot.username,
-        'profileImageUrl': data.anonymous ? '' : data.profileSnapshot.profileImageUrl,
-        'skillLevel': data.profileSnapshot.skillLevel,
-        'rating': data.rating,
-        'comment': data.comment,
-        'createdAt': data.createdAt,
-        'updatedAt': data.updatedAt
-      };
+    function hasCompletedFeedbackAssessment(userId) {
+      let assessment = getAfter(/databases/$(database)/documents/users/$(userId)/assessment/current).data;
+      let profile = getAfter(/databases/$(database)/documents/users/$(userId)).data;
+      return assessment.status == 'completed'
+        && assessment.completedAt is timestamp
+        && assessment.finalSkillLevel in ['beginner', 'intermediate', 'advanced']
+        && profile.get('skillLevel', null) in ['beginner', 'intermediate', 'advanced'];
+    }
+
+    function canSubmitFeedback(userId) {
+      let progress = getAfter(/databases/$(database)/documents/users/$(userId)/feedbackState/main).data;
+      return hasCompletedFeedbackAssessment(userId)
+        && progress.get('hasCompletedLesson', false)
+        && progress.get('hasFinishedPerformance', false);
     }
 
     function validFeedback(data, userId) {
       let profile = getAfter(/databases/$(database)/documents/users/$(userId)).data;
+      let previous = exists(/databases/$(database)/documents/appFeedback/$(userId))
+        ? get(/databases/$(database)/documents/appFeedback/$(userId)).data : {};
       let originalSkillLevel = exists(/databases/$(database)/documents/appFeedback/$(userId))
-        ? get(/databases/$(database)/documents/appFeedback/$(userId)).data.profileSnapshot.skillLevel
+        ? previous.get('skillLevel', previous.get('profileSnapshot', {}).get('skillLevel', null))
         : profile.get('skillLevel', null);
       return data.keys().hasAll([
-          'rating', 'comment', 'anonymous', 'profileSnapshot',
-          'publicReviewId', 'createdAt', 'updatedAt'
+          'schemaVersion', 'rating', 'comment', 'anonymous', 'displayName',
+          'profileImageUrl', 'skillLevel', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'rating', 'comment', 'anonymous', 'profileSnapshot',
-          'publicReviewId', 'createdAt', 'updatedAt'
+          'schemaVersion', 'rating', 'comment', 'anonymous', 'displayName',
+          'profileImageUrl', 'skillLevel', 'createdAt', 'updatedAt'
         ])
+        && data.schemaVersion == 2
         && data.rating is int && data.rating >= 1 && data.rating <= 5
         && data.comment is string && data.comment.size() <= 1000
         && data.anonymous is bool
-        && data.publicReviewId is string
-        && data.publicReviewId.matches('[A-Za-z0-9]{20}')
+        && data.skillLevel in ['beginner', 'intermediate', 'advanced']
         && data.createdAt is timestamp
-        && data.updatedAt == request.time
-        && data.profileSnapshot == {
-          'username': profile.get('username', ''),
-          'profileImageUrl': profile.get('profileImageUrl', null) == null
-            ? '' : profile.profileImageUrl,
-          'skillLevel': originalSkillLevel
-        }
-        && getAfter(
-          /databases/$(database)/documents/publicAppFeedback/$(data.publicReviewId)
-        ).data == feedbackPublicData(data);
+        && data.updatedAt is timestamp
+        && (data.updatedAt == request.time
+          || (data.updatedAt == previous.get('updatedAt', null)
+            && data.rating == previous.get('rating', null)
+            && data.comment == previous.get('comment', null)
+            && data.anonymous == previous.get('anonymous', null)))
+        && data.displayName == (data.anonymous ? 'Anonymous' : profile.get('username', ''))
+        && data.profileImageUrl == (data.anonymous || profile.get('profileImageUrl', null) == null
+          ? '' : profile.profileImageUrl)
+        && data.skillLevel == originalSkillLevel;
     }
 
     match /appFeedback/{userId} {
-      allow read: if (isVerifiedUser() && request.auth.uid == userId) || isAdmin();
+      allow read: if true;
       allow create: if isVerifiedUser() && request.auth.uid == userId
+                    && canSubmitFeedback(userId)
                     && validFeedback(request.resource.data, userId)
-                    && request.resource.data.createdAt == request.time
-                    && !exists(
-                      /databases/$(database)/documents/publicAppFeedback/$(request.resource.data.publicReviewId)
-                    );
+                    && request.resource.data.createdAt == request.time;
       allow update: if isVerifiedUser() && request.auth.uid == userId
-                    && request.resource.data.publicReviewId == resource.data.publicReviewId
+                    && canSubmitFeedback(userId)
                     && request.resource.data.createdAt == resource.data.createdAt
                     && validFeedback(request.resource.data, userId);
-      allow delete: if isVerifiedUser() && request.auth.uid == userId
-                    && !existsAfter(
-                      /databases/$(database)/documents/publicAppFeedback/$(resource.data.publicReviewId)
-                    );
-    }
-
-    match /publicAppFeedback/{publicId} {
-      function matchesOwnReview() {
-        let source = getAfter(
-          /databases/$(database)/documents/appFeedback/$(request.auth.uid)
-        ).data;
-        return source.publicReviewId == publicId
-          && source.updatedAt == request.time
-          && request.resource.data == feedbackPublicData(source);
-      }
-
-      allow read: if true;
-      allow create, update: if isVerifiedUser() && matchesOwnReview();
-      allow delete: if isVerifiedUser()
-                    && get(
-                      /databases/$(database)/documents/appFeedback/$(request.auth.uid)
-                    ).data.publicReviewId == publicId
-                    && !existsAfter(
-                      /databases/$(database)/documents/appFeedback/$(request.auth.uid)
-                    );
+      allow delete: if isVerifiedUser() && request.auth.uid == userId;
     }
 
     // Apps discover the current address; only trusted Admin SDK code can set it.
@@ -428,9 +408,12 @@ service cloud.firestore {
           let oldPrompt = previous.get('lastPromptAt', null);
           let activity = data.get('lastCompletedActivityAt', null);
           return data.keys().hasOnly([
-              'hasCompletedLesson', 'hasFinishedPerformance', 'hasSubmittedReview',
+              'hasCompletedAssessment', 'hasCompletedLesson', 'hasFinishedPerformance', 'hasSubmittedReview',
               'neverAskAgain', 'lastCompletedActivityAt', 'promptCount', 'lastPromptAt'
             ])
+            && data.get('hasCompletedAssessment', false) is bool
+            && (!data.get('hasCompletedAssessment', false) || hasCompletedFeedbackAssessment(userId))
+            && (!previous.get('hasCompletedAssessment', false) || data.get('hasCompletedAssessment', false))
             && data.get('hasCompletedLesson', false) is bool
             && data.get('hasFinishedPerformance', false) is bool
             && data.get('hasSubmittedReview', false) is bool
@@ -447,6 +430,7 @@ service cloud.firestore {
               (count == oldCount && lastPrompt == oldPrompt)
               || (
                 count == oldCount + 1 && lastPrompt == request.time
+                && data.get('hasCompletedAssessment', false)
                 && data.get('hasCompletedLesson', false)
                 && data.get('hasFinishedPerformance', false)
                 && !data.get('hasSubmittedReview', false)

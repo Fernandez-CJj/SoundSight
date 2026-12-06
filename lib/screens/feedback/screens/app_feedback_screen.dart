@@ -26,6 +26,7 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
   bool hasReview = false;
   bool loading = true;
   bool loadFailed = false;
+  bool eligible = false;
   bool busy = false;
 
   @override
@@ -44,9 +45,11 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
     setState(() { loading = true; loadFailed = false; });
     try {
       final review = await service.loadReview();
+      final progress = await service.loadEligibility();
       if (!mounted) return;
       setState(() {
         hasReview = review != null;
+        eligible = progress.canSubmit;
         rating = review?.rating ?? 0;
         anonymous = review?.anonymous ?? false;
         commentController.text = review?.comment ?? '';
@@ -84,6 +87,10 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
 
   Future<void> publishReview() async {
     if (busy || loading || loadFailed) return;
+    if (!eligible) {
+      showMessage(context.l10n.feedbackRequirements, error: true);
+      return;
+    }
     if (rating == 0) {
       showMessage(context.l10n.feedbackSelectRating, error: true);
       return;
@@ -176,6 +183,24 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
                         padding: const EdgeInsets.all(AppSpacing.md),
                         children: [
                           Text(l10n.feedbackIntroduction, style: TextStyle(color: colors.secondaryTextColor, height: 1.5)),
+                          if (!eligible) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            Container(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              decoration: BoxDecoration(
+                                color: colors.surfaceColor,
+                                borderRadius: BorderRadius.circular(AppRadius.md),
+                                border: Border.all(color: colors.borderColor),
+                              ),
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Icon(Icons.info_outline_rounded, color: colors.primaryColor),
+                                const SizedBox(height: AppSpacing.sm),
+                                Text(l10n.feedbackRequirements, style: TextStyle(color: colors.secondaryTextColor, height: 1.5)),
+                                const SizedBox(height: AppSpacing.sm),
+                                OutlinedButton(onPressed: busy ? null : loadReview, child: Text(l10n.feedbackRetry)),
+                              ]),
+                            ),
+                          ],
                           const SizedBox(height: AppSpacing.lg),
                           Text(l10n.feedbackRatingLabel, style: TextStyle(color: colors.primaryColor, fontWeight: FontWeight.w600)),
                           const SizedBox(height: AppSpacing.sm),
@@ -185,7 +210,7 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
                               selected: rating == index + 1,
                               child: IconButton(
                                 tooltip: l10n.feedbackRatingOption(index + 1),
-                                onPressed: busy ? null : () => setState(() => rating = index + 1),
+                                onPressed: busy || !eligible ? null : () => setState(() => rating = index + 1),
                                 icon: Icon(index < rating ? Icons.star_rounded : Icons.star_outline_rounded),
                                 color: index < rating
                                     ? (colors.isDarkMode ? AppColors.darkRatingStar : AppColors.lightRatingStar)
@@ -202,7 +227,7 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
                           const SizedBox(height: AppSpacing.md),
                           TextField(
                             controller: commentController,
-                            enabled: !busy,
+                            enabled: !busy && eligible,
                             minLines: 4,
                             maxLines: 8,
                             maxLength: AppFeedbackService.maximumCommentLength,
@@ -244,7 +269,7 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
                           SwitchListTile.adaptive(
                             contentPadding: EdgeInsets.zero,
                             value: anonymous,
-                            onChanged: busy ? null : (value) => setState(() => anonymous = value),
+                            onChanged: busy || !eligible ? null : (value) => setState(() => anonymous = value),
                             title: Text(l10n.feedbackAnonymous),
                             subtitle: Text(l10n.feedbackAnonymousDescription),
                           ),
@@ -260,7 +285,7 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
                           ),
                           const SizedBox(height: AppSpacing.md),
                           FilledButton(
-                            onPressed: busy ? null : publishReview,
+                            onPressed: busy || !eligible ? null : publishReview,
                             style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                             child: Text(hasReview ? l10n.feedbackUpdate : l10n.feedbackPublish, textAlign: TextAlign.center),
                           ),
