@@ -80,6 +80,7 @@
         >
         <nav class="main-nav" aria-label="Main navigation">
           <a href="#features">Features</a>
+          <a href="#about">About us</a>
           <a href="#how-it-works">Get started</a>
           <a href="#installation">Install</a>
           <a href="#help">Help</a>
@@ -100,8 +101,8 @@
           <div class="hero-copy">
             <h1 id="hero-title">Music sheets and piano made simple.</h1>
             <p class="hero-description">
-              Video lessons and quizzes in one app help you put each note
-              into practice.
+              Video lessons and quizzes in one app help you put each note into
+              practice.
             </p>
             <div class="hero-actions">
               <div class="hero-download">
@@ -152,9 +153,7 @@
       >
         <div class="section-heading">
           <div>
-            <h2 id="lessons-title">
-              Read music sheets, one lesson at a time.
-            </h2>
+            <h2 id="lessons-title">Read music sheets, one lesson at a time.</h2>
           </div>
         </div>
         <div class="lessons-layout">
@@ -322,12 +321,102 @@
       </section>
 
       <section
+        class="section about-section"
+        id="about"
+        aria-labelledby="about-title"
+      >
+        <div class="section-heading">
+          <h2 id="about-title">About SoundSight</h2>
+        </div>
+        <div class="about-introduction">
+          <div class="about-story">
+            <p>
+              SoundSight is a piano-learning application that helps learners
+              read sheet music, practice piano, and create their own
+              compositions. It brings lessons, performance feedback, and
+              augmented reality visualization together in one place.
+            </p>
+            <h3>Why we built it</h3>
+            <p>
+              We built SoundSight to give piano learners a way to practice at
+              their own pace, understand their mistakes, and follow their
+              progress as their skills develop.
+            </p>
+          </div>
+        </div>
+        <div class="about-team" aria-labelledby="team-title">
+          <h3 id="team-title">The team behind SoundSight</h3>
+          <ul class="team-grid">
+            <!-- Replace each placeholder name with the corresponding team member's name. -->
+            <li class="team-profile">
+              <div class="team-photo">
+                <img
+                  src="assets/team/leader.png"
+                  width="72"
+                  height="72"
+                  alt="Team leader"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <h4>Krein Irish Gutay</h4>
+              <p class="team-role">Leader</p>
+            </li>
+            <li class="team-profile">
+              <div class="team-photo">
+                <img
+                  src="assets/team/programmer.png"
+                  width="72"
+                  height="72"
+                  alt="Team programmer"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <h4>Chris Joshua Fernandez</h4>
+              <p class="team-role">Programmer</p>
+            </li>
+            <li class="team-profile">
+              <div class="team-photo">
+                <img
+                  src="assets/team/secretary.png"
+                  width="72"
+                  height="72"
+                  alt="Team secretary"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <h4>Ruff Lawrence Buyao</h4>
+              <p class="team-role">Secretary</p>
+            </li>
+            <li class="team-profile">
+              <div class="team-photo">
+                <img
+                  src="assets/team/member.jpg"
+                  width="72"
+                  height="72"
+                  alt="Team member"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <h4>Ken Jedrick De Guzman</h4>
+              <p class="team-role">Member</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section
         class="section testimonials-section"
         id="testimonials"
         aria-labelledby="testimonials-title"
       >
         <div class="section-heading">
-          <div><h2 id="testimonials-title" tabindex="-1">What our users say</h2></div>
+          <div>
+            <h2 id="testimonials-title" tabindex="-1">What our users say</h2>
+          </div>
           <div class="testimonial-controls" data-testimonial-controls hidden>
             <button
               class="testimonial-arrow testimonial-previous"
@@ -352,12 +441,19 @@
         </div>
         <div class="testimonial-status" data-testimonial-state hidden>
           <p data-testimonial-message role="status" aria-live="polite"></p>
-          <button class="button button-outline" type="button" data-testimonial-retry hidden>
+          <button
+            class="button button-outline"
+            type="button"
+            data-testimonial-retry
+            hidden
+          >
             Try again
           </button>
         </div>
         <noscript>
-          <p class="testimonial-status">Enable JavaScript to see recent reviews from SoundSight.</p>
+          <p class="testimonial-status">
+            Enable JavaScript to see recent reviews from SoundSight.
+          </p>
         </noscript>
         <ul
           class="testimonials-list"
@@ -369,7 +465,12 @@
           hidden
         ></ul>
         <div class="testimonial-footer" data-testimonial-footer hidden>
-          <p class="testimonial-pagination" id="testimonial-pagination" role="status" aria-atomic="true"></p>
+          <p
+            class="testimonial-pagination"
+            id="testimonial-pagination"
+            role="status"
+            aria-atomic="true"
+          ></p>
         </div>
       </section>
 
@@ -394,7 +495,9 @@
               <h3>Get the app</h3>
             </div>
             <p>Download SoundSight and install it on your Android phone.</p>
-            <span class="step-connector" aria-hidden="true"><svg class="icon"><use href="#i-arrow" /></svg></span>
+            <span class="step-connector" aria-hidden="true"
+              ><svg class="icon"><use href="#i-arrow" /></svg
+            ></span>
           </li>
           <li>
             <div class="step-heading">
@@ -404,7 +507,9 @@
             <p>
               Confirm your email, then take a test to find your starting level.
             </p>
-            <span class="step-connector" aria-hidden="true"><svg class="icon"><use href="#i-arrow" /></svg></span>
+            <span class="step-connector" aria-hidden="true"
+              ><svg class="icon"><use href="#i-arrow" /></svg
+            ></span>
           </li>
           <li>
             <div class="step-heading">
@@ -434,7 +539,7 @@
               Download on Android
             </button>
             <div class="download-facts">
-              <span>VERSION <strong data-version>1.0.2</strong></span
+              <span>VERSION <strong data-version>1.0</strong></span
               ><span
                 >NEEDS
                 <strong>Android <span data-android>7.0</span>+</strong></span
@@ -563,74 +668,134 @@
           </details>
           <details>
             <summary>
-              What if the download stops?<span class="faq-plus" aria-hidden="true"></span>
+              What if the download stops?<span
+                class="faq-plus"
+                aria-hidden="true"
+              ></span>
             </summary>
             <p>
               Use a stable internet connection and check that your phone has
-              enough free storage for the <span data-file-size>378 MB</span>
-              app file. If the file did not finish downloading, download it
-              again before following the <a href="#installation">install steps</a>.
+              enough free storage for the <span data-file-size>378 MB</span> app
+              file. If the file did not finish downloading, download it again
+              before following the <a href="#installation">install steps</a>.
             </p>
           </details>
           <details>
             <summary>
-              Why won&#x27;t the app install?<span class="faq-plus" aria-hidden="true"></span>
+              Why won&#x27;t the app install?<span
+                class="faq-plus"
+                aria-hidden="true"
+              ></span>
             </summary>
             <p>
-              Confirm that your phone runs Android <span data-android>7.0</span>+
-              and has free storage. Make sure the APK finished downloading.
-              If Android asks, allow the browser or Files app you used to
-              install the file. If installation still fails,
-              <a href="#contact">contact us</a> with the exact message shown.
+              Confirm that your phone runs Android
+              <span data-android>7.0</span>+ and has free storage. Make sure the
+              APK finished downloading. If Android asks, allow the browser or
+              Files app you used to install the file. If installation still
+              fails, <a href="#contact">contact us</a> with the exact message
+              shown.
             </p>
           </details>
           <details>
             <summary>
-              How do I report a problem or ask a question?<span class="faq-plus" aria-hidden="true"></span>
+              How do I report a problem or ask a question?<span
+                class="faq-plus"
+                aria-hidden="true"
+              ></span>
             </summary>
             <p>
-              Use the form in <a href="#contact">Contact us</a>.
-              Include your SoundSight version, phone model, Android version,
-              and the steps that led to the problem so we can understand it.
+              Use the form in <a href="#contact">Contact us</a>. Include your
+              SoundSight version, phone model, Android version, and the steps
+              that led to the problem so we can understand it.
             </p>
           </details>
         </div>
       </section>
 
-      <section class="section contact-section" id="contact" aria-labelledby="contact-title">
+      <section
+        class="section contact-section"
+        id="contact"
+        aria-labelledby="contact-title"
+      >
         <div class="section-heading">
           <div>
             <h2 id="contact-title">Contact us</h2>
-            <p class="contact-intro">Need a hand with SoundSight? Ask a question or report a problem.</p>
+            <p class="contact-intro">
+              Need a hand with SoundSight? Ask a question or report a problem.
+            </p>
           </div>
         </div>
         <div class="contact-grid">
           <article class="contact-card">
             <h3>Send us a message</h3>
-            <p>Ask a question or tell us what happened. We’ll reply by email.</p>
-            <form class="contact-form" id="contact-form" action="https://formspree.io/f/myejynwd" method="post">
+            <p>
+              Ask a question or tell us what happened. We’ll reply by email.
+            </p>
+            <form
+              class="contact-form"
+              id="contact-form"
+              action="https://formspree.io/f/myejynwd"
+              method="post"
+            >
               <input type="hidden" name="_subject" value="SoundSight Support" />
               <fieldset class="contact-fields">
-                <legend class="sr-only">Your contact details and message</legend>
+                <legend class="sr-only">
+                  Your contact details and message
+                </legend>
                 <div class="contact-fields-row">
                   <div class="contact-field">
                     <label for="contact-name">Name</label>
-                    <input id="contact-name" name="name" autocomplete="name" maxlength="100" required />
+                    <input
+                      id="contact-name"
+                      name="name"
+                      autocomplete="name"
+                      maxlength="100"
+                      required
+                    />
                   </div>
                   <div class="contact-field">
                     <label for="contact-email">Email</label>
-                    <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+                    <input
+                      id="contact-email"
+                      name="email"
+                      type="email"
+                      autocomplete="email"
+                      maxlength="254"
+                      required
+                    />
                   </div>
                 </div>
                 <div class="contact-field">
                   <label for="contact-message">Message</label>
-                  <textarea id="contact-message" name="message" rows="6" maxlength="5000" required></textarea>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows="6"
+                    maxlength="5000"
+                    required
+                  ></textarea>
                 </div>
               </fieldset>
-              <span class="contact-form-note">We’ll use your email address to reply to your message.</span>
-              <button class="button button-dark" type="submit">Send message</button>
-              <p class="contact-form-status" id="contact-form-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
-              <noscript><p>You can submit using the button above. Without JavaScript, Formspree will open a confirmation page.</p></noscript>
+              <span class="contact-form-note"
+                >We’ll use your email address to reply to your message.</span
+              >
+              <button class="button button-dark" type="submit">
+                Send message
+              </button>
+              <p
+                class="contact-form-status"
+                id="contact-form-status"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                hidden
+              ></p>
+              <noscript
+                ><p>
+                  You can submit using the button above. Without JavaScript,
+                  Formspree will open a confirmation page.
+                </p></noscript
+              >
             </form>
           </article>
           <article class="contact-card">
@@ -641,9 +806,24 @@
               <li>The steps to reproduce the problem</li>
             </ul>
             <p>Prefer to email us directly?</p>
-            <span class="contact-email-address" data-support-email-address>soundsightar@gmail.com</span>
-            <button class="text-link contact-copy" type="button" data-copy-support-email>Copy email address</button>
-            <p class="contact-copy-status" data-copy-status role="status" aria-live="polite" aria-atomic="true" hidden></p>
+            <span class="contact-email-address" data-support-email-address
+              >soundsightar@gmail.com</span
+            >
+            <button
+              class="text-link contact-copy"
+              type="button"
+              data-copy-support-email
+            >
+              Copy email address
+            </button>
+            <p
+              class="contact-copy-status"
+              data-copy-status
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              hidden
+            ></p>
           </article>
         </div>
       </section>
@@ -690,7 +870,7 @@
       <dl class="dialog-facts">
         <div>
           <dt>Version</dt>
-          <dd data-version>1.0.2</dd>
+          <dd data-version>1.0</dd>
         </div>
         <div>
           <dt>Android</dt>

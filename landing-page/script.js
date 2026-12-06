@@ -132,6 +132,7 @@
   const revealSelector = [
     ".hero-phone-preview", ".section-heading", ".lesson-card",
     ".practice-card", ".testimonials-list", ".steps-grid > li",
+    ".about-story", ".team-profile",
     ".download-card", ".faq-section > div:first-child",
     ".faq-list > details", ".site-footer",
   ].join(", ");
