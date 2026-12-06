@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="styles.css" />
     <script src="config.js" defer></script>
     <script src="script.js" defer></script>
+    <script src="contact.js" defer></script>
     <script src="testimonials.js" defer></script>
   </head>
   <body>
@@ -588,7 +589,7 @@
               How do I report a problem or ask a question?<span class="faq-plus" aria-hidden="true"></span>
             </summary>
             <p>
-              Use the support link in <a href="#contact">Contact us</a>.
+              Use the form in <a href="#contact">Contact us</a>.
               Include your SoundSight version, phone model, Android version,
               and the steps that led to the problem so we can understand it.
             </p>
@@ -605,10 +606,32 @@
         </div>
         <div class="contact-grid">
           <article class="contact-card">
-            <h3>Email us</h3>
-            <p>Send your question or describe the issue you encountered.</p>
-            <a class="button button-dark" data-support-email
-              href="mailto:soundsightar@gmail.com?subject=SoundSight%20Support">soundsightar@gmail.com</a>
+            <h3>Send us a message</h3>
+            <p>Ask a question or tell us what happened. We’ll reply by email.</p>
+            <form class="contact-form" id="contact-form" action="https://formspree.io/f/myejynwd" method="post">
+              <input type="hidden" name="_subject" value="SoundSight Support" />
+              <fieldset class="contact-fields">
+                <legend class="sr-only">Your contact details and message</legend>
+                <div class="contact-fields-row">
+                  <div class="contact-field">
+                    <label for="contact-name">Name</label>
+                    <input id="contact-name" name="name" autocomplete="name" maxlength="100" required />
+                  </div>
+                  <div class="contact-field">
+                    <label for="contact-email">Email</label>
+                    <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+                  </div>
+                </div>
+                <div class="contact-field">
+                  <label for="contact-message">Message</label>
+                  <textarea id="contact-message" name="message" rows="6" maxlength="5000" required></textarea>
+                </div>
+              </fieldset>
+              <span class="contact-form-note">We’ll use your email address to reply to your message.</span>
+              <button class="button button-dark" type="submit">Send message</button>
+              <p class="contact-form-status" id="contact-form-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+              <noscript><p>You can submit using the button above. Without JavaScript, Formspree will open a confirmation page.</p></noscript>
+            </form>
           </article>
           <article class="contact-card">
             <h3>Help us understand the issue</h3>
@@ -617,6 +640,10 @@
               <li>What happened and the message shown</li>
               <li>The steps to reproduce the problem</li>
             </ul>
+            <p>Prefer to email us directly?</p>
+            <span class="contact-email-address" data-support-email-address>soundsightar@gmail.com</span>
+            <button class="text-link contact-copy" type="button" data-copy-support-email>Copy email address</button>
+            <p class="contact-copy-status" data-copy-status role="status" aria-live="polite" aria-atomic="true" hidden></p>
           </article>
         </div>
       </section>

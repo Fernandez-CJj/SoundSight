@@ -118,7 +118,9 @@ class ScreenFeatureTourState extends State<ScreenFeatureTour> {
     controller.addListener(_changed);
     _readinessTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
       if (!mounted || !controller.canPresent() ||
-          !hints.any((hint) => _targetReady(hint.id))) return;
+          !hints.any((hint) => _targetReady(hint.id))) {
+        return;
+      }
       if (_replayPending) {
         _replayPending = false;
         unawaited(_start(replay: true));
@@ -200,13 +202,18 @@ class ScreenFeatureTourState extends State<ScreenFeatureTour> {
       _attempted = true;
       await _closeDrawer();
       if (!mounted || !controller.canPresent()) return;
-      // Restore a lazy list's first targets when replay is requested after scrolling.
-      for (final hint in hints) {
-        final target = _targetContext(hint.id);
-        final scrollable = target == null ? null : Scrollable.maybeOf(target);
-        if (scrollable != null && scrollable.position.hasContentDimensions) {
-          scrollable.position.jumpTo(scrollable.position.minScrollExtent);
-          break;
+      // Restore missing lazy-list targets only for an explicit replay.
+      // Checking automatic tour eligibility must preserve the screen's position.
+      if (replay && hints.any((hint) => !_targetReady(hint.id))) {
+        for (final hint in hints) {
+          final target = _targetContext(hint.id);
+          final scrollable = target == null || !target.mounted
+              ? null
+              : Scrollable.maybeOf(target);
+          if (scrollable != null && scrollable.position.hasContentDimensions) {
+            scrollable.position.jumpTo(scrollable.position.minScrollExtent);
+            break;
+          }
         }
       }
       FocusManager.instance.primaryFocus?.unfocus();
@@ -250,7 +257,7 @@ class ScreenFeatureTourState extends State<ScreenFeatureTour> {
     await _frame();
     if (!mounted || !controller.isPresentationCurrent(run)) return false;
     final target = _targetContext(id);
-    if (target == null) return false;
+    if (target == null || !target.mounted) return false;
     await Scrollable.ensureVisible(
       target,
       alignment: 0.1,

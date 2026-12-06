@@ -11,6 +11,8 @@
   --rating-border: #eadcb5;
   --border: #e5e7eb;
   --input-border: #d1d5db;
+  --success: #15803d;
+  --error: #b91c1c;
   --sight: #2563eb;
   --synthesia: #7c3aed;
   --ar: #0f766e;
@@ -1305,6 +1307,7 @@ details[open] .faq-plus::after {
 }
 .contact-grid {
   display: grid;
+  align-items: start;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 24px;
 }
@@ -1333,6 +1336,99 @@ details[open] .faq-plus::after {
 }
 .contact-details li + li {
   margin-top: 8px;
+}
+.contact-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+.contact-fields {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.contact-fields-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+}
+.contact-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.contact-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.contact-field input,
+.contact-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--primary);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.contact-field textarea {
+  min-height: 144px;
+  resize: vertical;
+}
+.contact-field input:focus-visible,
+.contact-field textarea:focus-visible {
+  outline: 2px solid var(--sight);
+  outline-offset: 2px;
+}
+.contact-fields:disabled {
+  opacity: 0.65;
+}
+.contact-form-note {
+  color: var(--secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.contact-form .button {
+  width: 100%;
+  margin-top: 0;
+}
+.contact-form .button:disabled {
+  opacity: 0.65;
+}
+.contact-form-status,
+.contact-copy-status {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.contact-card .contact-form-status {
+  margin-top: 0;
+}
+.contact-form-status[data-state="success"] {
+  color: var(--success);
+}
+.contact-form-status[data-state="error"] {
+  color: var(--error);
+}
+.contact-email-address {
+  display: block;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.contact-card .contact-copy {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .site-footer {
   border-top: 1px solid var(--border);

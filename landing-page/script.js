@@ -11,15 +11,6 @@
   setText("[data-android]", config.minimumAndroid);
   setText("[data-file-size]", `${Math.round(config.fileSizeBytes / 1000000)} MB`);
 
-  // Keep the contact address consistent with the project owner's configuration.
-  const supportEmail = typeof config.supportEmail === "string" ? config.supportEmail.trim() : "";
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail)) {
-    document.querySelectorAll("[data-support-email]").forEach((link) => {
-      link.href = `mailto:${supportEmail}?subject=${encodeURIComponent("SoundSight Support")}`;
-      link.textContent = supportEmail;
-    });
-  }
-
   // This event describes an APK request, not a finished transfer or installation.
   // An optional server collector can aggregate requests by UTC day. The app must
   // report installations independently; this page cannot observe an Android install.

@@ -26,6 +26,7 @@ class FundamentalsScreen extends StatefulWidget {
 class _FundamentalsScreenState extends State<FundamentalsScreen> {
   final PracticeProgressService _progressService = PracticeProgressService();
   final ScrollController _pathScrollController = ScrollController();
+  final GlobalKey _currentStageKey = GlobalKey();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   bool _isDarkMode = false;
   String? _skillLevel;
@@ -94,17 +95,11 @@ class _FundamentalsScreenState extends State<FundamentalsScreen> {
           !_pathScrollController.hasClients) {
         return;
       }
-      final index = _practiceLevel! > practiceStages.length
-          ? practiceStages.length - 1
-          : _practiceLevel! - 1;
-      final horizontal = _lastOrientation == Orientation.landscape;
-      final step = horizontal ? 248.0 : 128.0;
-      final position = _pathScrollController.position;
-      final offset = (index * step - position.viewportDimension * .12)
-          .clamp(0.0, position.maxScrollExtent)
-          .toDouble();
-      _pathScrollController.animateTo(
-        offset,
+      final target = _currentStageKey.currentContext;
+      if (target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        alignment: .12,
         duration: const Duration(milliseconds: 350),
         curve: Curves.easeOutCubic,
       );
@@ -356,48 +351,56 @@ class _FundamentalsScreenState extends State<FundamentalsScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = horizontal && constraints.maxHeight < 150;
-        return ListView(
+        // There are only 17 stages. Lay out the whole path so the current
+        // card can be measured and focused even when it starts off screen.
+        final stages = <Widget>[
+          for (var index = 0; index < practiceStages.length; index++)
+            horizontal
+                ? Center(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _stageCard(index, colors, horizontal, compact),
+                        if (index < practiceStages.length - 1)
+                          Container(
+                            width: 30,
+                            height: 2,
+                            color: _connectorColor(index, colors),
+                          ),
+                      ],
+                    ),
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _stageCard(index, colors, horizontal, compact),
+                      if (index < practiceStages.length - 1)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 34),
+                            child: Container(
+                              width: 2,
+                              height: 24,
+                              color: _connectorColor(index, colors),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+        ];
+        return SingleChildScrollView(
           controller: _pathScrollController,
           scrollDirection: horizontal ? Axis.horizontal : Axis.vertical,
           padding: horizontal
               ? const EdgeInsets.symmetric(horizontal: 20, vertical: 8)
               : const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          children: [
-            for (var index = 0; index < practiceStages.length; index++)
-              horizontal
-                  ? Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _stageCard(index, colors, horizontal, compact),
-                          if (index < practiceStages.length - 1)
-                            Container(
-                              width: 30,
-                              height: 2,
-                              color: _connectorColor(index, colors),
-                            ),
-                        ],
-                      ),
-                    )
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _stageCard(index, colors, horizontal, compact),
-                        if (index < practiceStages.length - 1)
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Padding(
-                              padding: const EdgeInsets.only(left: 34),
-                              child: Container(
-                                width: 2,
-                                height: 24,
-                                color: _connectorColor(index, colors),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-          ],
+          child: horizontal
+              ? Row(mainAxisSize: MainAxisSize.min, children: stages)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: stages,
+                ),
         );
       },
     );
@@ -420,14 +423,21 @@ class _FundamentalsScreenState extends State<FundamentalsScreen> {
         : stage.number == _practiceLevel!
         ? PracticeStageStatus.current
         : PracticeStageStatus.locked;
-    return FeatureTourTarget(id: 'stages', child: PracticeStageCard(
-      stage: stage,
-      status: status,
-      horizontal: horizontal,
-      compact: compact,
-      colors: colors,
-      onTap: () => _openStage(index, colors),
-    ));
+    final isFocusStage = index ==
+        (_practiceLevel! - 1).clamp(0, practiceStages.length - 1);
+    return FeatureTourTarget(
+      key: isFocusStage ? _currentStageKey : null,
+      id: 'stages',
+      enabled: isFocusStage,
+      child: PracticeStageCard(
+        stage: stage,
+        status: status,
+        horizontal: horizontal,
+        compact: compact,
+        colors: colors,
+        onTap: () => _openStage(index, colors),
+      ),
+    );
   }
 
   Future<void> _openStage(int index, AppThemeColors colors) async {
