@@ -1484,11 +1484,14 @@ details[open] .faq-plus::after {
   background: var(--surface);
 }
 #contact-captcha-widget {
-  display: flex;
-  justify-content: center;
+  display: block;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
-  overflow-x: auto;
+}
+.contact-captcha-instance {
+  width: fit-content;
+  margin-inline: auto;
 }
 .contact-captcha[aria-invalid="true"] {
   border-color: var(--error);

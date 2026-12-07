@@ -32,6 +32,7 @@
   const captchaRetry = document.querySelector("[data-retry-captcha]");
   let sending = false;
   let captchaWidgetId = null;
+  let captchaSize = null;
   let captchaLoading = false;
   let captchaScript;
   let captchaLoadTimeout;
@@ -58,24 +59,34 @@
       try { window.grecaptcha.reset(captchaWidgetId); }
       catch { captchaFailed(); }
     }
+    fitCaptcha();
   };
   const renderCaptcha = () => {
     if (captchaWidgetId !== null || !contactDetails.open) return;
+    const availableWidth = captchaContainer.getBoundingClientRect().width;
+    if (availableWidth <= 0) return;
     try {
-      captchaWidgetId = window.grecaptcha.render(captchaContainer, {
+      // Give Google's fixed-size iframe its own non-shrinking, centered host.
+      const host = document.createElement("div");
+      host.className = "contact-captcha-instance";
+      captchaContainer.replaceChildren(host);
+      captchaSize = availableWidth < 306 ? "compact" : "normal";
+      captchaWidgetId = window.grecaptcha.render(host, {
         sitekey: config.recaptchaSiteKey,
         theme: "light",
-        size: captchaContainer.clientWidth < 304 ? "compact" : "normal",
+        size: captchaSize,
         callback: () => {
+          if (!host.isConnected) return;
           captchaRetry.hidden = true;
           setCaptchaStatus("");
           updateSubmit();
         },
         "expired-callback": () => {
+          if (!host.isConnected) return;
           setCaptchaStatus("Verification expired. Please verify again before sending.", true);
           updateSubmit();
         },
-        "error-callback": captchaFailed,
+        "error-callback": () => { if (host.isConnected) captchaFailed(); },
       });
       captchaRetry.hidden = true;
       if (captchaGroup.getAttribute("aria-invalid") !== "true") {
@@ -83,6 +94,19 @@
       }
     } catch { captchaFailed(); }
   };
+  const fitCaptcha = () => {
+    if (sending || !contactDetails.open || captchaWidgetId === null || captchaSize !== "normal" ||
+        captchaContainer.getBoundingClientRect().width >= 306) return;
+    try { window.grecaptcha.reset(captchaWidgetId); }
+    catch { captchaFailed(); return; }
+    captchaWidgetId = null;
+    renderCaptcha();
+  };
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(fitCaptcha).observe(captchaContainer);
+  } else {
+    window.addEventListener("resize", fitCaptcha);
+  }
   const ensureCaptcha = () => {
     if (captchaWidgetId !== null || captchaLoading || !contactDetails.open) return;
     if (typeof config.recaptchaSiteKey !== "string" || !config.recaptchaSiteKey.trim()) {
@@ -115,7 +139,10 @@
     else ensureCaptcha();
   });
   contactDetails.addEventListener("toggle", () => {
-    if (contactDetails.open) ensureCaptcha();
+    if (contactDetails.open) {
+      ensureCaptcha();
+      fitCaptcha();
+    }
   });
   if (contactDetails.open) ensureCaptcha();
   updateSubmit();
