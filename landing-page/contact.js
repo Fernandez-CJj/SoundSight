@@ -54,7 +54,7 @@
   const resetCaptcha = () => {
     captchaRetry.hidden = true;
     updateSubmit();
-    setCaptchaStatus("Complete verification before sending your message.");
+    setCaptchaStatus("");
     if (captchaWidgetId !== null && window.grecaptcha?.reset) {
       try { window.grecaptcha.reset(captchaWidgetId); }
       catch { captchaFailed(); }
@@ -83,14 +83,14 @@
         },
         "expired-callback": () => {
           if (!host.isConnected) return;
-          setCaptchaStatus("Verification expired. Please verify again before sending.", true);
+          setCaptchaStatus("");
           updateSubmit();
         },
         "error-callback": () => { if (host.isConnected) captchaFailed(); },
       });
       captchaRetry.hidden = true;
       if (captchaGroup.getAttribute("aria-invalid") !== "true") {
-        setCaptchaStatus("Complete verification before sending your message.");
+        setCaptchaStatus("");
       }
     } catch { captchaFailed(); }
   };
@@ -119,7 +119,7 @@
     }
     captchaLoading = true;
     captchaRetry.hidden = true;
-    setCaptchaStatus("Loading verification…");
+    setCaptchaStatus("");
     captchaScript?.remove();
     captchaScript = document.createElement("script");
     captchaScript.src = "https://www.google.com/recaptcha/api.js?onload=onSoundSightCaptchaLoaded&render=explicit";

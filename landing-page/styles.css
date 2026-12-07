@@ -1462,11 +1462,6 @@ details[open] .faq-plus::after {
 .contact-fields:disabled {
   opacity: 0.65;
 }
-.contact-form-note {
-  color: var(--secondary);
-  font-size: 14px;
-  line-height: 1.5;
-}
 .contact-form .button {
   width: 100%;
   margin-top: 0;
@@ -1478,10 +1473,6 @@ details[open] .faq-plus::after {
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  padding: 12px 14px;
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
 }
 #contact-captcha-widget {
   display: block;
@@ -1493,8 +1484,7 @@ details[open] .faq-plus::after {
   width: fit-content;
   margin-inline: auto;
 }
-.contact-captcha[aria-invalid="true"] {
-  border-color: var(--error);
+.contact-captcha[aria-invalid="true"] .contact-captcha-instance {
   outline: 2px solid var(--error);
   outline-offset: 4px;
   border-radius: var(--radius-sm);

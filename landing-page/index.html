@@ -758,12 +758,9 @@
                   ></textarea>
                 </div>
               </fieldset>
-              <span class="contact-form-note"
-                >We’ll use your email address to reply to your message.</span
-              >
               <div class="contact-captcha" role="group" aria-label="Human verification" aria-describedby="contact-captcha-status" tabindex="-1">
                 <div id="contact-captcha-widget"></div>
-                <p class="contact-captcha-status" id="contact-captcha-status" role="status" aria-live="polite">Complete verification before sending your message.</p>
+                <p class="contact-captcha-status" id="contact-captcha-status" role="status" aria-live="polite" hidden></p>
                 <button class="text-link contact-captcha-retry" type="button" data-retry-captcha hidden>Retry verification</button>
               </div>
               <button class="button button-dark" type="submit" disabled>
