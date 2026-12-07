@@ -27,31 +27,30 @@
   address.textContent = supportEmail;
 
   const captchaContainer = document.getElementById("contact-captcha-widget");
+  const captchaGroup = captchaContainer.closest(".contact-captcha");
   const captchaStatus = document.getElementById("contact-captcha-status");
   const captchaRetry = document.querySelector("[data-retry-captcha]");
   let sending = false;
-  let captchaToken = "";
   let captchaWidgetId = null;
   let captchaLoading = false;
   let captchaScript;
   let captchaLoadTimeout;
 
-  const updateSubmit = () => { submit.disabled = sending || !captchaToken; };
+  const updateSubmit = () => { submit.disabled = sending; };
   const setCaptchaStatus = (message, error = false) => {
     captchaStatus.textContent = message;
     captchaStatus.hidden = !message;
     captchaStatus.dataset.state = error ? "error" : "info";
+    captchaGroup.setAttribute("aria-invalid", String(error));
   };
   const captchaFailed = () => {
     clearTimeout(captchaLoadTimeout);
     captchaLoading = false;
-    captchaToken = "";
     captchaRetry.hidden = false;
     setCaptchaStatus("Verification could not load. Check your connection and retry, or contact us using the email address below.", true);
     updateSubmit();
   };
   const resetCaptcha = () => {
-    captchaToken = "";
     captchaRetry.hidden = true;
     updateSubmit();
     setCaptchaStatus("Complete verification before sending your message.");
@@ -67,21 +66,21 @@
         sitekey: config.recaptchaSiteKey,
         theme: "light",
         size: captchaContainer.clientWidth < 304 ? "compact" : "normal",
-        callback: (token) => {
-          captchaToken = token;
+        callback: () => {
           captchaRetry.hidden = true;
           setCaptchaStatus("");
           updateSubmit();
         },
         "expired-callback": () => {
-          captchaToken = "";
-          setCaptchaStatus("Verification expired. Please verify again before sending.");
+          setCaptchaStatus("Verification expired. Please verify again before sending.", true);
           updateSubmit();
         },
         "error-callback": captchaFailed,
       });
       captchaRetry.hidden = true;
-      setCaptchaStatus("Complete verification before sending your message.");
+      if (captchaGroup.getAttribute("aria-invalid") !== "true") {
+        setCaptchaStatus("Complete verification before sending your message.");
+      }
     } catch { captchaFailed(); }
   };
   const ensureCaptcha = () => {
@@ -156,10 +155,14 @@
     if (!form.reportValidity()) return;
     const token = captchaWidgetId !== null ? window.grecaptcha?.getResponse(captchaWidgetId) : "";
     if (!token) {
-      captchaToken = "";
       updateSubmit();
       ensureCaptcha();
       setCaptchaStatus("Please complete the verification before sending your message.", true);
+      captchaGroup.focus({ preventScroll: true });
+      captchaGroup.scrollIntoView({
+        block: "center",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
       return;
     }
     if (!endpoint) {

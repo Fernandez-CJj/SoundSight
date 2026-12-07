@@ -1479,6 +1479,11 @@ details[open] .faq-plus::after {
   max-width: 100%;
   overflow-x: auto;
 }
+.contact-captcha[aria-invalid="true"] {
+  outline: 2px solid var(--error);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
 .contact-card .contact-captcha-status {
   margin-top: 8px;
   color: var(--secondary);
