@@ -15,6 +15,7 @@
     <script src="config.js" defer></script>
     <script src="script.js" defer></script>
     <script src="contact.js" defer></script>
+    <script src="screenshots.js" defer></script>
     <script src="testimonials.js" defer></script>
   </head>
   <body>
@@ -42,6 +43,9 @@
         </symbol>
         <symbol id="i-scan" viewBox="0 0 24 24">
           <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10m-5-5v10" />
+        </symbol>
+        <symbol id="i-expand" viewBox="0 0 24 24">
+          <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M3 3l6 6m12-6-6 6M3 21l6-6m12 6-6-6" />
         </symbol>
         <symbol id="i-book" viewBox="0 0 24 24">
           <path
@@ -82,7 +86,6 @@
           <a href="#features">Features</a>
           <a href="#about">About us</a>
           <a href="#how-it-works">Get started</a>
-          <a href="#installation">Install</a>
           <a href="#help">Help</a>
         </nav>
         <button
@@ -696,35 +699,14 @@
               shown.
             </p>
           </details>
-          <details>
+          <details id="contact">
             <summary>
-              How do I report a problem or ask a question?<span
+              Other<span
                 class="faq-plus"
                 aria-hidden="true"
               ></span>
             </summary>
-            <p>
-              Use the form in <a href="#contact">Contact us</a>. Include your
-              SoundSight version, phone model, Android version, and the steps
-              that led to the problem so we can understand it.
-            </p>
-          </details>
-        </div>
-      </section>
-
-      <section
-        class="section contact-section"
-        id="contact"
-        aria-labelledby="contact-title"
-      >
-        <div class="section-heading">
-          <div>
-            <h2 id="contact-title">Contact us</h2>
-            <p class="contact-intro">
-              Need a hand with SoundSight? Ask a question or report a problem.
-            </p>
-          </div>
-        </div>
+            <div class="faq-contact">
         <div class="contact-grid">
           <article class="contact-card">
             <h3>Send us a message</h3>
@@ -779,7 +761,12 @@
               <span class="contact-form-note"
                 >We’ll use your email address to reply to your message.</span
               >
-              <button class="button button-dark" type="submit">
+              <div class="contact-captcha" aria-describedby="contact-captcha-status">
+                <div id="contact-captcha-widget"></div>
+                <p class="contact-captcha-status" id="contact-captcha-status" role="status" aria-live="polite">Complete verification before sending your message.</p>
+                <button class="text-link contact-captcha-retry" type="button" data-retry-captcha hidden>Retry verification</button>
+              </div>
+              <button class="button button-dark" type="submit" disabled>
                 Send message
               </button>
               <p
@@ -792,8 +779,8 @@
               ></p>
               <noscript
                 ><p>
-                  You can submit using the button above. Without JavaScript,
-                  Formspree will open a confirmation page.
+                  Enable JavaScript to complete verification and send a message.
+                  You can also use the email address below to contact us directly.
                 </p></noscript
               >
             </form>
@@ -825,6 +812,9 @@
               hidden
             ></p>
           </article>
+        </div>
+            </div>
+          </details>
         </div>
       </section>
     </main>
@@ -900,6 +890,17 @@
         >How to install
         <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg
       ></a>
+    </dialog>
+    <dialog
+      class="screenshot-dialog"
+      id="screenshot-dialog"
+      aria-label="App screenshot"
+    >
+      <button class="icon-button screenshot-dialog-close" type="button" data-close-screenshot aria-label="Close screenshot viewer" autofocus>
+        <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+      </button>
+      <div class="screenshot-dialog-content" id="screenshot-dialog-content"></div>
+      <p class="screenshot-dialog-status" id="screenshot-dialog-status" role="status" hidden></p>
     </dialog>
     <noscript
       ><p class="noscript-note">

@@ -4,6 +4,16 @@
   const form = document.getElementById("contact-form");
   if (!form) return;
 
+  const contactDetails = document.getElementById("contact");
+  const openLinkedContact = () => {
+    if (location.hash === "#contact") contactDetails.open = true;
+  };
+  document.querySelectorAll('a[href="#contact"]').forEach((link) => {
+    link.addEventListener("click", () => { contactDetails.open = true; });
+  });
+  window.addEventListener("hashchange", openLinkedContact);
+  openLinkedContact();
+
   const config = window.SOUNDSIGHT_CONFIG || {};
   const status = document.getElementById("contact-form-status");
   const fields = form.querySelector("fieldset");
@@ -15,6 +25,101 @@
   const supportEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(configuredEmail)
     ? configuredEmail : address.textContent.trim();
   address.textContent = supportEmail;
+
+  const captchaContainer = document.getElementById("contact-captcha-widget");
+  const captchaStatus = document.getElementById("contact-captcha-status");
+  const captchaRetry = document.querySelector("[data-retry-captcha]");
+  let sending = false;
+  let captchaToken = "";
+  let captchaWidgetId = null;
+  let captchaLoading = false;
+  let captchaScript;
+  let captchaLoadTimeout;
+
+  const updateSubmit = () => { submit.disabled = sending || !captchaToken; };
+  const setCaptchaStatus = (message, error = false) => {
+    captchaStatus.textContent = message;
+    captchaStatus.hidden = !message;
+    captchaStatus.dataset.state = error ? "error" : "info";
+  };
+  const captchaFailed = () => {
+    clearTimeout(captchaLoadTimeout);
+    captchaLoading = false;
+    captchaToken = "";
+    captchaRetry.hidden = false;
+    setCaptchaStatus("Verification could not load. Check your connection and retry, or contact us using the email address below.", true);
+    updateSubmit();
+  };
+  const resetCaptcha = () => {
+    captchaToken = "";
+    captchaRetry.hidden = true;
+    updateSubmit();
+    setCaptchaStatus("Complete verification before sending your message.");
+    if (captchaWidgetId !== null && window.grecaptcha?.reset) {
+      try { window.grecaptcha.reset(captchaWidgetId); }
+      catch { captchaFailed(); }
+    }
+  };
+  const renderCaptcha = () => {
+    if (captchaWidgetId !== null || !contactDetails.open) return;
+    try {
+      captchaWidgetId = window.grecaptcha.render(captchaContainer, {
+        sitekey: config.recaptchaSiteKey,
+        theme: "light",
+        size: captchaContainer.clientWidth < 304 ? "compact" : "normal",
+        callback: (token) => {
+          captchaToken = token;
+          captchaRetry.hidden = true;
+          setCaptchaStatus("");
+          updateSubmit();
+        },
+        "expired-callback": () => {
+          captchaToken = "";
+          setCaptchaStatus("Verification expired. Please verify again before sending.");
+          updateSubmit();
+        },
+        "error-callback": captchaFailed,
+      });
+      captchaRetry.hidden = true;
+      setCaptchaStatus("Complete verification before sending your message.");
+    } catch { captchaFailed(); }
+  };
+  const ensureCaptcha = () => {
+    if (captchaWidgetId !== null || captchaLoading || !contactDetails.open) return;
+    if (typeof config.recaptchaSiteKey !== "string" || !config.recaptchaSiteKey.trim()) {
+      captchaFailed();
+      return;
+    }
+    if (window.grecaptcha?.render) {
+      renderCaptcha();
+      return;
+    }
+    captchaLoading = true;
+    captchaRetry.hidden = true;
+    setCaptchaStatus("Loading verification…");
+    captchaScript?.remove();
+    captchaScript = document.createElement("script");
+    captchaScript.src = "https://www.google.com/recaptcha/api.js?onload=onSoundSightCaptchaLoaded&render=explicit";
+    captchaScript.async = true;
+    captchaScript.onerror = captchaFailed;
+    captchaLoadTimeout = setTimeout(captchaFailed, 15000);
+    document.head.append(captchaScript);
+  };
+  // Define the callback before requesting Google's API to avoid an async loading race.
+  window.onSoundSightCaptchaLoaded = () => {
+    clearTimeout(captchaLoadTimeout);
+    captchaLoading = false;
+    renderCaptcha();
+  };
+  captchaRetry.addEventListener("click", () => {
+    if (captchaWidgetId !== null) resetCaptcha();
+    else ensureCaptcha();
+  });
+  contactDetails.addEventListener("toggle", () => {
+    if (contactDetails.open) ensureCaptcha();
+  });
+  if (contactDetails.open) ensureCaptcha();
+  updateSubmit();
 
   let endpoint;
   try {
@@ -41,15 +146,22 @@
     copyStatus.hidden = false;
   });
 
-  let sending = false;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (sending) return;
 
-    for (const input of form.querySelectorAll("input:not([type=hidden]), textarea")) {
+    for (const input of fields.querySelectorAll("input, textarea")) {
       input.value = input.value.trim();
     }
     if (!form.reportValidity()) return;
+    const token = captchaWidgetId !== null ? window.grecaptcha?.getResponse(captchaWidgetId) : "";
+    if (!token) {
+      captchaToken = "";
+      updateSubmit();
+      ensureCaptcha();
+      setCaptchaStatus("Please complete the verification before sending your message.", true);
+      return;
+    }
     if (!endpoint) {
       setStatus("The contact form is unavailable right now. You can copy our email address to contact us directly.", "error");
       return;
@@ -57,6 +169,8 @@
 
     // Collect the values before disabling inputs; disabled fields are omitted from FormData.
     const payload = new FormData(form);
+    // Formspree verifies this token using the secret configured in its CAPTCHA settings.
+    payload.set("g-recaptcha-response", token);
     sending = true;
     fields.disabled = true;
     submit.disabled = true;
@@ -81,7 +195,10 @@
       } else if (response.status === 429) {
         setStatus("Too many messages right now. Please wait before trying again, or copy our email address to contact us directly. Your message is still here.", "error");
       } else if (response.status === 400 || response.status === 422) {
-        setStatus("Your message could not be submitted. Check your name, email, and message, then try again. Your entries are still here.", "error");
+        const captchaError = Array.isArray(result?.errors) && result.errors.some((error) => /captcha|verification/i.test(error.message || error.code || ""));
+        setStatus(captchaError
+          ? "Verification was not accepted. Please verify again and retry. Your entries are still here."
+          : "Your message could not be submitted. Check your name, email, and message, then verify again. Your entries are still here.", "error");
       } else {
         setStatus("Your message could not be submitted right now. Your entries are still here. Please try again later or contact us by email.", "error");
       }
@@ -92,9 +209,9 @@
       clearTimeout(timeout);
       sending = false;
       fields.disabled = false;
-      submit.disabled = false;
       submit.textContent = "Send message";
       form.setAttribute("aria-busy", "false");
+      resetCaptcha();
     }
   });
 })();

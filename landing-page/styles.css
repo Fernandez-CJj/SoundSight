@@ -1375,12 +1375,8 @@ details[open] .faq-plus::after {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.contact-section {
-  background: var(--surface);
-}
-.contact-intro {
-  margin-top: 16px;
-  color: var(--secondary);
+.faq-contact {
+  padding: 0 24px 24px;
 }
 .contact-grid {
   display: grid;
@@ -1478,6 +1474,29 @@ details[open] .faq-plus::after {
 .contact-form .button:disabled {
   opacity: 0.65;
 }
+.contact-captcha {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.contact-card .contact-captcha-status {
+  margin-top: 8px;
+  color: var(--secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.contact-card .contact-captcha-status[data-state="error"] {
+  color: var(--error);
+}
+.contact-card .contact-captcha-retry {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .contact-form-status,
 .contact-copy-status {
   font-size: 14px;
@@ -1530,6 +1549,86 @@ details[open] .faq-plus::after {
 }
 .back-to-top span {
   font-size: 18px;
+}
+.screenshot-trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: default;
+}
+:is(.android-phone, .android-device):has(> .screenshot-trigger) img {
+  transition: opacity 0.18s ease;
+}
+:is(.android-phone, .android-device):has(> .screenshot-trigger:is(:hover, :focus-visible, :active)) img {
+  opacity: 0.75;
+}
+.screenshot-trigger > .icon {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--primary);
+  opacity: 0.85;
+}
+.screenshot-trigger:hover > .icon,
+.screenshot-trigger:focus-visible > .icon {
+  opacity: 1;
+}
+:root:has(.screenshot-dialog[open]) {
+  overflow: hidden;
+}
+.screenshot-dialog {
+  position: fixed;
+  inset: 0;
+  width: fit-content;
+  min-width: 0;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 52px 12px 12px;
+  overflow: visible;
+  overscroll-behavior: contain;
+  border: 0;
+  background: transparent;
+  color: var(--surface);
+}
+.screenshot-dialog[open] {
+  display: block;
+}
+.screenshot-dialog::backdrop {
+  background: rgb(17 17 17 / 60%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.screenshot-dialog-close {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  color: var(--primary);
+}
+.screenshot-dialog-content {
+  min-width: 0;
+}
+.screenshot-enlarged-device {
+  margin: 0;
+}
+.screenshot-dialog-status {
+  max-width: min(400px, calc(100vw - 56px));
+  color: var(--surface);
+  font-size: 14px;
+  line-height: 1.5;
 }
 /* Keep the modal within the viewport without changing the page's scroll layout. */
 .download-dialog {
@@ -2100,6 +2199,9 @@ details[open] .faq-plus::after {
     padding: 18px;
   }
   .faq-list details > p {
+    padding: 0 18px 20px;
+  }
+  .faq-contact {
     padding: 0 18px 20px;
   }
   .site-footer {

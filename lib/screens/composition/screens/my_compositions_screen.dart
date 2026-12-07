@@ -63,90 +63,120 @@ class _MyCompositionsScreenState extends State<MyCompositionsScreen> {
   Widget build(BuildContext context) {
     final colors = AppThemeColors.fromDarkMode(isDarkMode);
 
-    return ScreenFeatureTour(featureId: 'my_compositions', key: ValueKey('my_compositions'), colors: colors, canStart: () => _tourDataReady && deletingCompositionIds.isEmpty && generatingCompositionIds.isEmpty, openNext: _openTutorialItem, nextScreens: const {'composition_details'}, canContinue: () => _tourDataReady && _tutorialComposition != null, remainingStepCount: () {
-      final composition = _tutorialComposition;
-      return composition == null ? 0 : FeatureTourStepCounts.compositionDetails(composition);
-    }, child: Scaffold(
-      backgroundColor: colors.backgroundColor,
-      appBar: AppBar(
+    return ScreenFeatureTour(
+      featureId: 'my_compositions',
+      key: ValueKey('my_compositions'),
+      colors: colors,
+      canStart: () =>
+          _tourDataReady &&
+          deletingCompositionIds.isEmpty &&
+          generatingCompositionIds.isEmpty,
+      openNext: _openTutorialItem,
+      nextScreens: const {'composition_details'},
+      canContinue: () => _tourDataReady && _tutorialComposition != null,
+      remainingStepCount: () {
+        final composition = _tutorialComposition;
+        return composition == null
+            ? 0
+            : FeatureTourStepCounts.compositionDetails(composition);
+      },
+      child: Scaffold(
         backgroundColor: colors.backgroundColor,
-        foregroundColor: colors.primaryColor,
-        surfaceTintColor: Colors.transparent,
-        shadowColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: true,
-        title: Text(
-          context.l10n.myCompositions,
-          style: const TextStyle(
-            fontSize: AppTextSizes.sectionTitle,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        actions: [
-          FeatureTourTarget(id: 'create', child: IconButton(
-            tooltip: context.l10n.newComposition,
-            onPressed: openNewComposition,
-            icon: const Icon(Icons.add_rounded, size: AppIconSizes.lg),
-          )),
-        ],
-      ),
-      drawer: AppDrawer(
-        isDarkMode: isDarkMode,
-        activeItem: DrawerItem.composition,
-        onDarkModeChanged: (value) {
-          setState(() {
-            isDarkMode = value;
-          });
-        },
-      ),
-      body: compositionsStream == null
-          ? buildSignedOutState(colors)
-          : StreamBuilder<List<Composition>>(
-              stream: compositionsStream,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  _tourDataReady = false;
-                  return Center(
-                    child: CircularProgressIndicator(
-                      color: colors.primaryColor,
-                    ),
-                  );
-                }
-
-                if (snapshot.hasError) {
-                  _tourDataReady = false;
-                  return buildErrorState(colors);
-                }
-
-                _tourDataReady = true;
-                final sourceCompositions = snapshot.data ?? [];
-                final sourceIds = sourceCompositions
-                    .map((composition) => composition.id).toSet();
-                hiddenCompositionIds.removeWhere((id) =>
-                    !deletingCompositionIds.contains(id) &&
-                    !sourceIds.contains(id));
-                final compositions = sourceCompositions.where((composition) =>
-                    !hiddenCompositionIds.contains(composition.id)).toList();
-
-                _tutorialComposition = compositions.isEmpty ? null : compositions.first;
-                if (compositions.isEmpty) {
-                  return buildEmptyState(colors);
-                }
-
-                return buildCompositionList(colors, compositions);
-              },
+        appBar: AppBar(
+          backgroundColor: colors.backgroundColor,
+          foregroundColor: colors.primaryColor,
+          surfaceTintColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: true,
+          title: Text(
+            context.l10n.myCompositions,
+            style: const TextStyle(
+              fontSize: AppTextSizes.sectionTitle,
+              fontWeight: FontWeight.w600,
             ),
-    ));
+          ),
+          actions: [
+            FeatureTourTarget(
+              id: 'create',
+              child: IconButton(
+                tooltip: context.l10n.newComposition,
+                onPressed: openNewComposition,
+                icon: const Icon(Icons.add_rounded, size: AppIconSizes.lg),
+              ),
+            ),
+          ],
+        ),
+        drawer: AppDrawer(
+          isDarkMode: isDarkMode,
+          activeItem: DrawerItem.composition,
+          onDarkModeChanged: (value) {
+            setState(() {
+              isDarkMode = value;
+            });
+          },
+        ),
+        body: compositionsStream == null
+            ? buildSignedOutState(colors)
+            : StreamBuilder<List<Composition>>(
+                stream: compositionsStream,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    _tourDataReady = false;
+                    return Center(
+                      child: CircularProgressIndicator(
+                        color: colors.primaryColor,
+                      ),
+                    );
+                  }
+
+                  if (snapshot.hasError) {
+                    _tourDataReady = false;
+                    return buildErrorState(colors);
+                  }
+
+                  _tourDataReady = true;
+                  final sourceCompositions = snapshot.data ?? [];
+                  final sourceIds = sourceCompositions
+                      .map((composition) => composition.id)
+                      .toSet();
+                  hiddenCompositionIds.removeWhere(
+                    (id) =>
+                        !deletingCompositionIds.contains(id) &&
+                        !sourceIds.contains(id),
+                  );
+                  final compositions = sourceCompositions
+                      .where(
+                        (composition) =>
+                            !hiddenCompositionIds.contains(composition.id),
+                      )
+                      .toList();
+
+                  _tutorialComposition = compositions.isEmpty
+                      ? null
+                      : compositions.first;
+                  if (compositions.isEmpty) {
+                    return buildEmptyState(colors);
+                  }
+
+                  return buildCompositionList(colors, compositions);
+                },
+              ),
+      ),
+    );
   }
 
   Future<Object?> _openTutorialItem() async {
     final item = _tutorialComposition;
     if (!mounted || item == null) return null;
     final colors = AppThemeColors.fromDarkMode(isDarkMode);
-    return Navigator.of(context).push<Object?>(MaterialPageRoute<Object?>(
-      builder: (_) => CompositionDetailsScreen(colors: colors, composition: item),
-    ));
+    return Navigator.of(context).push<Object?>(
+      MaterialPageRoute<Object?>(
+        builder: (_) =>
+            CompositionDetailsScreen(colors: colors, composition: item),
+      ),
+    );
   }
 
   Widget buildCompositionList(
@@ -191,77 +221,80 @@ class _MyCompositionsScreenState extends State<MyCompositionsScreen> {
   }
 
   Widget buildListHeader(AppThemeColors colors, int compositionCount) {
-    return FeatureTourTarget(id: 'list', child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.l10n.yourPianoPieces,
-                    style: TextStyle(
-                      color: colors.primaryColor,
-                      fontSize: AppTextSizes.screenTitle,
-                      fontWeight: FontWeight.w700,
+    return FeatureTourTarget(
+      id: 'list',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.l10n.yourPianoPieces,
+                      style: TextStyle(
+                        color: colors.primaryColor,
+                        fontSize: AppTextSizes.screenTitle,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  const Gap(AppSpacing.xs),
-                  Text(
-                    context.l10n.compositionsDescription,
-                    style: TextStyle(
-                      color: colors.secondaryTextColor,
-                      fontSize: AppTextSizes.label,
+                    const Gap(AppSpacing.xs),
+                    Text(
+                      context.l10n.compositionsDescription,
+                      style: TextStyle(
+                        color: colors.secondaryTextColor,
+                        fontSize: AppTextSizes.label,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const Gap(AppSpacing.sm),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xs,
-              ),
-              decoration: BoxDecoration(
-                color: colors.primaryColor,
-                borderRadius: BorderRadius.circular(AppRadius.xl),
-              ),
-              child: Text(
-                '$compositionCount',
-                style: TextStyle(
-                  color: colors.backgroundColor,
-                  fontSize: AppTextSizes.caption,
-                  fontWeight: FontWeight.w700,
+                  ],
                 ),
               ),
-            ),
-          ],
-        ),
-        const Gap(AppSpacing.md),
-        SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: openNewComposition,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colors.primaryColor,
-              foregroundColor: colors.backgroundColor,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.md),
+              const Gap(AppSpacing.sm),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.primaryColor,
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
+                ),
+                child: Text(
+                  '$compositionCount',
+                  style: TextStyle(
+                    color: colors.backgroundColor,
+                    fontSize: AppTextSizes.caption,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Gap(AppSpacing.md),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton(
+              onPressed: openNewComposition,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colors.primaryColor,
+                foregroundColor: colors.backgroundColor,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+              ),
+              child: Text(
+                context.l10n.newComposition,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
-            child: Text(
-              context.l10n.newComposition,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
           ),
-        ),
-      ],
-    ));
+        ],
+      ),
+    );
   }
 
   Widget buildEmptyState(AppThemeColors colors) {
@@ -286,15 +319,18 @@ class _MyCompositionsScreenState extends State<MyCompositionsScreen> {
               ),
             ),
             const Gap(AppSpacing.lg),
-            FeatureTourTarget(id: 'empty', child: Text(
-              context.l10n.noCompositions,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: colors.primaryColor,
-                fontSize: AppTextSizes.sectionTitle,
-                fontWeight: FontWeight.w700,
+            FeatureTourTarget(
+              id: 'empty',
+              child: Text(
+                context.l10n.noCompositions,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colors.primaryColor,
+                  fontSize: AppTextSizes.sectionTitle,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            )),
+            ),
             const Gap(AppSpacing.sm),
             Text(
               context.l10n.noCompositionsDescription,
@@ -497,7 +533,8 @@ class _MyCompositionsScreenState extends State<MyCompositionsScreen> {
     Composition composition,
   ) async {
     if (deletingCompositionIds.contains(composition.id) ||
-        composition.hasActiveJob) return false;
+        composition.hasActiveJob)
+      return false;
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (_) {
