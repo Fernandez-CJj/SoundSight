@@ -1475,11 +1475,23 @@ details[open] .faq-plus::after {
   opacity: 0.65;
 }
 .contact-captcha {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+#contact-captcha-widget {
+  display: flex;
+  justify-content: center;
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
 }
 .contact-captcha[aria-invalid="true"] {
+  border-color: var(--error);
   outline: 2px solid var(--error);
   outline-offset: 4px;
   border-radius: var(--radius-sm);
@@ -1489,11 +1501,15 @@ details[open] .faq-plus::after {
   color: var(--secondary);
   font-size: 14px;
   line-height: 1.5;
+  text-align: center;
 }
 .contact-card .contact-captcha-status[data-state="error"] {
   color: var(--error);
 }
 .contact-card .contact-captcha-retry {
+  display: flex;
+  width: fit-content;
+  margin-inline: auto;
   margin-top: 4px;
   padding: 0;
   border: 0;
